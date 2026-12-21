@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-export default function RecordDialog({ open, onOpenChange, record, defaults, newTitle, editTitle, select, onSave, onDelete, testPrefix, dateLabel = "Date", dateRequired = true, number }) {
+export default function RecordDialog({ open, onOpenChange, record, defaults, newTitle, editTitle, select, onSave, onDelete, testPrefix, dateLabel = "Date", dateRequired = true, number, fields = [] }) {
   const [form, setForm] = useState(defaults);
   const [confirm, setConfirm] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -50,6 +50,13 @@ export default function RecordDialog({ open, onOpenChange, record, defaults, new
               </select>
             </div>
           </div>
+          {fields.length > 0 && (
+            <div className="grid grid-cols-2 gap-3">
+              {fields.map((f) => (
+                <div key={f.name} className="grid gap-1.5"><Label htmlFor={`${testPrefix}-${f.name}`}>{f.label}</Label><Input id={`${testPrefix}-${f.name}`} type={f.type || "text"} data-testid={`${testPrefix}-${f.name}-input`} value={form[f.name]} onChange={set(f.name)} /></div>
+              ))}
+            </div>
+          )}
           {number && <div className="grid gap-1.5"><Label htmlFor={`${testPrefix}-${number.name}`}>{number.label}</Label><Input id={`${testPrefix}-${number.name}`} type="number" min="0" step="0.01" data-testid={`${testPrefix}-${number.name}-input`} value={form[number.name]} onChange={set(number.name)} /></div>}
           <div className="grid gap-1.5"><Label htmlFor={`${testPrefix}-desc`}>Description</Label><Textarea id={`${testPrefix}-desc`} data-testid={`${testPrefix}-description-input`} value={form.description} onChange={set("description")} /></div>
           <DialogFooter className="sm:justify-between gap-2">

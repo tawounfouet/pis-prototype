@@ -100,3 +100,23 @@ export const governance = [
   { key: "validation", label: "Validation", value: "Vérifiées (95 %)", icon: "CircleCheck" },
   { key: "confidentialite", label: "Confidentialité", value: "Privé - usage personnel", icon: "Lock" },
 ];
+
+export const initialLife = [
+  { id: "l1", category: "Études", date: "2014-09-01", title: "Diplôme de master", description: "Fin des études supérieures." },
+  { id: "l2", category: "Carrière", date: "2015-01-12", title: "Premier emploi", description: "Début de carrière dans la data." },
+  { id: "l3", category: "Logement", date: "2019-06-15", title: "Emménagement à Lyon", description: "" },
+  { id: "l4", category: "Famille", date: "2021-09-04", title: "Mariage", description: "" },
+  { id: "l5", category: "Voyage", date: "2024-08-10", title: "Voyage au Japon", description: "Trois semaines entre Tokyo et Kyoto." },
+];
+
+export const initialCareer = [
+  { id: "c1", type: "CDI", date: "2021-03-01", endDate: "", company: "DataNova", title: "Lead Data Engineer", description: "Pilotage de la plateforme data." },
+  { id: "c2", type: "CDI", date: "2017-09-01", endDate: "2021-02-28", company: "Infolys", title: "Data Engineer", description: "Pipelines et entrepôt de données." },
+  { id: "c3", type: "CDD", date: "2015-01-12", endDate: "2017-08-31", company: "Statéo", title: "Analyste de données", description: "Reporting et études." },
+];
+
+export const initialRefs = {
+  docCategories: DOC_CATEGORIES,
+  lifeCategories: ["Naissance", "Études", "Carrière", "Famille", "Logement", "Voyage", "Autre"],
+  contractTypes: ["CDI", "CDD", "Freelance", "Stage", "Alternance"],
+};

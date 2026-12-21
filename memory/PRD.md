@@ -16,6 +16,10 @@ Repliquer en React le tableau de bord PIS (capture fournie). Frontend seul, donn
 - Page Documents (/documents, `pis_documents`): liste, date d'expiration facultative, statut auto (expiré / expire sous 30 j) + signalement manuel, filtre « À vérifier »; stat du dashboard calculée (lib/documents.js)
 - Page Finances (/finances, `pis_finances`): revenus/dépenses par mois, totaux + solde, ajout/édition/suppression (RecordDialog avec champ montant)
 - Pas de téléversement de fichiers (non demandé) ; si ajouté plus tard -> skill object-storage + backend
+- Pièces jointes des documents: PDF/images (15 Mo max) stockés dans IndexedDB du navigateur (lib/files.js) — choix utilisateur « dans ce navigateur uniquement »; ouverture dans un nouvel onglet, retrait, effacés à la réinitialisation
+- Résumé du jour: 3e colonne documents expirés / expirant sous 30 jours
+- Pages Événements de vie (/evenements, `pis_life`), Parcours professionnel (/carriere, `pis_career`), Référentiels (/referentiels, `pis_refs`: catégories documents / événements de vie, types de contrat, suppression bloquée si utilisée), Confidentialité (/confidentialite: état du stockage, inventaire, export JSON, effacement)
+- Reste en squelette: Relations & foyer, Formation, Activités
 ## Backlog
 - P0: vrai backend FastAPI/Mongo + vraie auth (Google/email gérée par Emergent) — auth actuelle MOCKÉE
 - P2: pages par domaine (Finances, Documents, Identité...), objectifs éditables

@@ -9,6 +9,10 @@ import Placeholder from "@/pages/Placeholder";
 import Sante from "@/pages/Sante";
 import Documents from "@/pages/Documents";
 import Finances from "@/pages/Finances";
+import Evenements from "@/pages/Evenements";
+import Carriere from "@/pages/Carriere";
+import Referentiels from "@/pages/Referentiels";
+import Confidentialite from "@/pages/Confidentialite";
 import Identite from "@/pages/Identite";
 import Parametres from "@/pages/Parametres";
 
@@ -23,6 +27,10 @@ function App() {
             <Route path="sante" element={<Sante />} />
             <Route path="documents" element={<Documents />} />
             <Route path="finances" element={<Finances />} />
+            <Route path="evenements" element={<Evenements />} />
+            <Route path="carriere" element={<Carriere />} />
+            <Route path="referentiels" element={<Referentiels />} />
+            <Route path="confidentialite" element={<Confidentialite />} />
             <Route path="identite" element={<Identite />} />
             <Route path="parametres" element={<Parametres />} />
             <Route path="*" element={<Placeholder />} />

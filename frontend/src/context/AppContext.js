@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { initialDocuments, initialEvents, initialFinances, initialGoals, initialHealth, initialTimeline, mockUser, DEMO_CREDENTIALS } from "@/data/mock";
+import { clearFiles } from "@/lib/files";
+import { initialCareer, initialDocuments, initialEvents, initialLife, initialRefs, initialFinances, initialGoals, initialHealth, initialTimeline, mockUser, DEMO_CREDENTIALS } from "@/data/mock";
 
 const AppContext = createContext(null);
 
-const DATA_KEYS = ["pis_events", "pis_events_v2", "pis_health", "pis_goals", "pis_goals_v2", "pis_documents", "pis_finances", "pis_context", "pis_profile", "pis_timeline"];
+const DATA_KEYS = ["pis_events", "pis_events_v2", "pis_health", "pis_goals", "pis_goals_v2", "pis_documents", "pis_finances", "pis_life", "pis_career", "pis_refs", "pis_context", "pis_profile", "pis_timeline"];
 
 const load = (key, fallback) => {
   try {
@@ -56,6 +57,9 @@ export const AppProvider = ({ children }) => {
   const [goals, goalsApi] = useCollection("pis_goals_v2", seed(initialGoals, "pis_goals"), "g");
   const [documents, documentsApi] = useCollection("pis_documents", initialDocuments, "d");
   const [finances, financesApi] = useCollection("pis_finances", initialFinances, "f");
+  const [life, lifeApi] = useCollection("pis_life", initialLife, "l");
+  const [career, careerApi] = useCollection("pis_career", initialCareer, "c");
+  const [refs, setRefs] = usePersisted("pis_refs", initialRefs);
   const [context, setContext] = usePersisted("pis_context", "Personnel");
   const [editingId, setEditingId] = useState(null);
 
@@ -71,7 +75,7 @@ export const AppProvider = ({ children }) => {
   const updateProfile = (patch) => setProfile((p) => ({ ...p, ...patch }));
   const resetData = () => {
     DATA_KEYS.forEach((k) => localStorage.removeItem(k));
-    window.location.assign("/");
+    clearFiles().catch(() => {}).finally(() => window.location.assign("/"));
   };
 
   const value = {
@@ -91,6 +95,10 @@ export const AppProvider = ({ children }) => {
     finances: [...finances].sort(byDate),
     addFinance: financesApi.add, updateFinance: financesApi.update, deleteFinance: financesApi.remove,
     addGoal: goalsApi.add, updateGoal: goalsApi.update, deleteGoal: goalsApi.remove,
+    life, addLife: lifeApi.add, updateLife: lifeApi.update, deleteLife: lifeApi.remove,
+    career, addCareer: careerApi.add, updateCareer: careerApi.update, deleteCareer: careerApi.remove,
+    refs: { ...initialRefs, ...refs },
+    updateRefs: (patch) => setRefs((r) => ({ ...r, ...patch })),
     health: [...health].sort(byDate),
     addHealth: healthApi.add, updateHealth: healthApi.update, deleteHealth: healthApi.remove,
   };
