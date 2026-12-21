@@ -1,34 +1,25 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Figtree:wght@400;500;600;700&display=swap");
+
+:root {
+  --pis-navy: #0f1f2e;
+  --pis-green: #1b6b50;
+  --pis-green-soft: #e6f1ec;
+  --pis-bg: #f4f6f5;
+  --pis-border: #dde3e0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+body {
+  font-family: "Figtree", sans-serif;
+  color: #0f172a;
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
-}
+.font-serif { font-family: "Merriweather", Georgia, serif; }
 
-.App-link {
-    color: #61dafb;
-}
+@keyframes pis-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pis-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
-}
+.pis-card, .pis-rise { animation: pis-rise .45s ease-out both; }
+[data-testid="dashboard"] > *:nth-child(2) { animation-delay: .05s; }
+[data-testid="dashboard"] > *:nth-child(3) > * { animation-delay: .1s; }
+[data-testid="dashboard"] > *:nth-child(4) .pis-card { animation-delay: .18s; }
+.pis-bar { transform-origin: left; animation: pis-grow .9s cubic-bezier(.2,.7,.2,1) .25s both; }
