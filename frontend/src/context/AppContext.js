@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { clearFiles } from "@/lib/files";
-import { initialCareer, initialDocuments, initialEducation, initialEvents, initialLife, initialRefs, initialRelations, initialFinances, initialGoals, initialHealth, initialTimeline, mockUser, DEMO_CREDENTIALS } from "@/data/mock";
+import { initialActivities, initialCareer, initialDocuments, initialEducation, initialEvents, initialLife, initialRefs, initialRelations, initialFinances, initialGoals, initialHealth, initialTimeline, mockUser, DEMO_CREDENTIALS } from "@/data/mock";
 
 const AppContext = createContext(null);
 
-const DATA_KEYS = ["pis_events", "pis_events_v2", "pis_health", "pis_goals", "pis_goals_v2", "pis_documents", "pis_finances", "pis_life", "pis_career", "pis_refs", "pis_relations", "pis_education", "pis_context", "pis_profile", "pis_timeline"];
+const DATA_KEYS = ["pis_events", "pis_events_v2", "pis_health", "pis_goals", "pis_goals_v2", "pis_documents", "pis_finances", "pis_life", "pis_career", "pis_refs", "pis_relations", "pis_education", "pis_activities", "pis_context", "pis_profile", "pis_timeline"];
 
 const load = (key, fallback) => {
   try {
@@ -61,6 +61,7 @@ export const AppProvider = ({ children }) => {
   const [career, careerApi] = useCollection("pis_career", initialCareer, "c");
   const [relations, relationsApi] = useCollection("pis_relations", initialRelations, "r");
   const [education, educationApi] = useCollection("pis_education", initialEducation, "s");
+  const [activities, activitiesApi] = useCollection("pis_activities", initialActivities, "a");
   const [refs, setRefs] = usePersisted("pis_refs", initialRefs);
   const [context, setContext] = usePersisted("pis_context", "Personnel");
   const [editingId, setEditingId] = useState(null);
@@ -106,6 +107,7 @@ export const AppProvider = ({ children }) => {
     career, addCareer: careerApi.add, updateCareer: careerApi.update, deleteCareer: careerApi.remove,
     relations, addRelation: relationsApi.add, updateRelation: relationsApi.update, deleteRelation: relationsApi.remove,
     education, addEducation: educationApi.add, updateEducation: educationApi.update, deleteEducation: educationApi.remove,
+    activities, addActivity: activitiesApi.add, updateActivity: activitiesApi.update, deleteActivity: activitiesApi.remove,
     refs: { ...initialRefs, ...refs },
     updateRefs: (patch) => setRefs((r) => ({ ...r, ...patch })),
     health: [...health].sort(byDate),

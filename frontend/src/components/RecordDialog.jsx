@@ -22,7 +22,7 @@ export default function RecordDialog({ open, onOpenChange, record, defaults, new
     e.preventDefault();
     if (!form.title.trim()) return toast.error(`Le champ « ${titleLabel} » est requis.`);
     if (dateRequired && !form.date) return toast.error("La date est requise.");
-    if (number && !(Number(form[number.name]) > 0)) return toast.error("Le montant doit être supérieur à 0.");
+    if (number && !(Number(form[number.name]) > 0)) return toast.error(`Le champ « ${number.label} » doit être supérieur à 0.`);
     onSave({ ...form, title: form.title.trim(), ...(number ? { [number.name]: Number(form[number.name]) } : {}) });
     toast.success(form.id ? "Modifications enregistrées" : "Ajout enregistré");
     onOpenChange(false);

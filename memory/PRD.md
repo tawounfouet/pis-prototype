@@ -22,7 +22,9 @@ Repliquer en React le tableau de bord PIS (capture fournie). Frontend seul, donn
 - Pages Relations & foyer (/relations, `pis_relations`: foyer/proches, anniversaire, prochain âge) et Formation (/formation, `pis_education`: diplômes, certifications, formations, statut Validé/En cours/Prévu)
 - Résumé du jour: 4e colonne anniversaires des 30 prochains jours
 - Sauvegarde complète: export JSON versionné + import validé (lib/backup.js) sur la page Confidentialité, remplace les données du navigateur (pièces jointes non incluses)
-- Reste en squelette: Activités
+- Page Activités (/activites, `pis_activities`): séances de sport, navigation par semaine (lun–dim), totaux séances / distance / durée; incluse dans export/import
+- Recherche globale étendue: documents, relations, formation, finances (navigation vers la page)
+- Plus aucune page en squelette (Placeholder ne sert qu'aux routes inconnues)
 ## Backlog
 - P0: vrai backend FastAPI/Mongo + vraie auth (Google/email gérée par Emergent) — auth actuelle MOCKÉE
 - P2: pages par domaine (Finances, Documents, Identité...), objectifs éditables

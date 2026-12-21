@@ -6,7 +6,7 @@ import Panel from "@/components/dashboard/Panel";
 import { parseBackup } from "@/lib/backup";
 
 export default function Confidentialite() {
-  const { session, events, goals, health, documents, finances, career, life, relations, education, refs, resetData, importData } = useApp();
+  const { session, events, goals, health, documents, finances, career, life, relations, education, activities, refs, resetData, importData } = useApp();
   const [pending, setPending] = useState(null);
   const fileRef = useRef(null);
   const [confirm, setConfirm] = useState(false);
@@ -23,10 +23,11 @@ export default function Confidentialite() {
     { key: "life", label: "Événements de vie", count: life.length },
     { key: "relations", label: "Relations", count: relations.length },
     { key: "education", label: "Formations", count: education.length },
+    { key: "activities", label: "Séances de sport", count: activities.length },
   ];
 
   const exportData = () => {
-    const data = { format: "pis-export", version: 1, profil, evenements: events, objectifs: goals, sante: health, documents, finances, parcours: career, evenementsDeVie: life, relations, formation: education, referentiels: refs };
+    const data = { format: "pis-export", version: 1, profil, evenements: events, objectifs: goals, sante: health, documents, finances, parcours: career, evenementsDeVie: life, relations, formation: education, activites: activities, referentiels: refs };
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;

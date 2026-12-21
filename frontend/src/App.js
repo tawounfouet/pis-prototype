@@ -10,6 +10,7 @@ import Sante from "@/pages/Sante";
 import Documents from "@/pages/Documents";
 import Finances from "@/pages/Finances";
 import Relations from "@/pages/Relations";
+import Activites from "@/pages/Activites";
 import Formation from "@/pages/Formation";
 import Evenements from "@/pages/Evenements";
 import Carriere from "@/pages/Carriere";
@@ -30,6 +31,7 @@ function App() {
             <Route path="documents" element={<Documents />} />
             <Route path="finances" element={<Finances />} />
             <Route path="relations" element={<Relations />} />
+            <Route path="activites" element={<Activites />} />
             <Route path="formation" element={<Formation />} />
             <Route path="evenements" element={<Evenements />} />
             <Route path="carriere" element={<Carriere />} />

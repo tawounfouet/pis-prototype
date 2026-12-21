@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, CalendarDays, Target, LayoutGrid } from "lucide-react";
+import { Search, CalendarDays, Target, LayoutGrid, FileText, Users, GraduationCap, Coins } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { lifeDomains } from "@/data/mock";
 import { shortFr } from "@/lib/dates";
 
+const eur = (n) => n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+
 const norm = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export default function GlobalSearch() {
-  const { events, timeline, goals, setContext, setEditingId } = useApp();
+  const { events, timeline, goals, documents, relations, education, finances, setContext, setEditingId } = useApp();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -28,6 +30,22 @@ export default function GlobalSearch() {
     {
       label: "Objectifs",
       items: goals.filter((g) => match(g.title)).map((g) => ({ key: g.id, icon: Target, title: g.title, sub: `Avancement : ${g.done ? 100 : g.progress} % · ${g.context}`, go: () => { setContext(g.context); navigate("/"); } })),
+    },
+    {
+      label: "Documents",
+      items: documents.filter((d) => match(d.title, d.category, d.description)).map((d) => ({ key: d.id, icon: FileText, title: d.title, sub: `${d.category}${d.date ? ` · expire le ${shortFr(d.date)} ${d.date.slice(0, 4)}` : ""}`, go: () => navigate("/documents") })),
+    },
+    {
+      label: "Relations",
+      items: relations.filter((r) => match(r.title, r.relation, r.description)).map((r) => ({ key: r.id, icon: Users, title: r.title, sub: [r.relation, r.phone].filter(Boolean).join(" · ") || "Contact", go: () => navigate("/relations") })),
+    },
+    {
+      label: "Formation",
+      items: education.filter((e) => match(e.title, e.organisme, e.description)).map((e) => ({ key: e.id, icon: GraduationCap, title: e.title, sub: [e.organisme, e.status].filter(Boolean).join(" · "), go: () => navigate("/formation") })),
+    },
+    {
+      label: "Finances",
+      items: finances.filter((f) => match(f.title, f.description)).map((f) => ({ key: f.id, icon: Coins, title: f.title, sub: `${f.type === "depense" ? "Dépense" : "Revenu"} · ${eur(f.amount)} · ${shortFr(f.date)} ${f.date.slice(0, 4)}`, go: () => navigate("/finances") })),
     },
     {
       label: "Domaines de vie",

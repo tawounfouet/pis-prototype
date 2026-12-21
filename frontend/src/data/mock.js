@@ -137,3 +137,15 @@ export const initialEducation = [
   { id: "s5", type: "formation", status: "Validé", date: "2023-10-12", title: "Gestion de projet agile", organisme: "", description: "Formation de trois jours." },
   { id: "s6", type: "formation", status: "En cours", date: "2026-11-02", title: "Danois débutant", organisme: "", description: "Cours du soir." },
 ];
+
+export const SPORTS = ["Course", "Vélo", "Natation", "Marche", "Autre"];
+
+export const initialActivities = [
+  { id: "a1", sport: "Course", date: "2026-12-21", title: "Footing de récupération", distance: 6, duration: 38, description: "" },
+  { id: "a2", sport: "Course", date: "2026-12-20", title: "Sortie longue", distance: 25, duration: 150, description: "Endurance fondamentale." },
+  { id: "a3", sport: "Course", date: "2026-12-17", title: "Fractionné", distance: 8, duration: 45, description: "10 × 400 m." },
+  { id: "a4", sport: "Vélo", date: "2026-12-15", title: "Trajet à vélo", distance: 22, duration: 60, description: "" },
+  { id: "a5", sport: "Natation", date: "2026-12-14", title: "Piscine", distance: 1.5, duration: 40, description: "" },
+  { id: "a6", sport: "Course", date: "2026-12-12", title: "Sortie longue", distance: 22, duration: 130, description: "" },
+  { id: "a7", sport: "Vélo", date: "2026-12-09", title: "Sortie vélo", distance: 30, duration: 80, description: "" },
+];

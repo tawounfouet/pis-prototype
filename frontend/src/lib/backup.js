@@ -11,6 +11,7 @@ const LISTS = {
   parcours: { key: "pis_career", ok: (r) => r.date && str(r.type) },
   evenementsDeVie: { key: "pis_life", ok: (r) => r.date && str(r.category) },
   relations: { key: "pis_relations", ok: (r) => str(r.date) && str(r.group) },
+  activites: { key: "pis_activities", ok: (r) => r.date && num(r.distance) && str(r.sport) },
   formation: { key: "pis_education", ok: (r) => str(r.date) && str(r.type) && str(r.status) },
 };
 
