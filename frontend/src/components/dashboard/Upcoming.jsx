@@ -7,7 +7,7 @@ import Panel from "./Panel";
 
 export default function Upcoming() {
   const { events } = useApp();
-  const upcoming = events.filter((e) => e.date > toISO(TODAY));
+  const upcoming = events.filter((e) => e.date >= toISO(TODAY));
   return (
     <Panel testId="upcoming-panel" title="À venir" subtitle="Mes prochains événements">
       <div className="flex flex-col sm:flex-row gap-4">

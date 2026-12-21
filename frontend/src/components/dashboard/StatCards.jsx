@@ -17,11 +17,11 @@ const Stat = ({ icon: Icon, label, value, testId }) => (
 
 export default function StatCards() {
   const { events, goals } = useApp();
-  const upcoming = events.filter((e) => e.date > toISO(TODAY)).length;
+  const upcoming = events.filter((e) => e.date >= toISO(TODAY)).length;
   return (
     <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
       <Stat testId="stat-upcoming" icon={CalendarDays} label="À venir" value={upcoming} />
-      <Stat testId="stat-goals" icon={Target} label="Objectifs actifs" value={goals.length + 1} />
+      <Stat testId="stat-goals" icon={Target} label="Objectifs actifs" value={goals.length} />
       <Stat testId="stat-documents" icon={FileText} label="Documents à vérifier" value={mockStats.documentsToReview} />
       <Stat testId="stat-quality" icon={ShieldCheck} label="Qualité des données" value={`${mockStats.dataQuality} %`} />
     </div>

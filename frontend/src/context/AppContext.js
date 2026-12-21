@@ -4,15 +4,21 @@ import { initialEvents, initialGoals, initialTimeline, mockUser, DEMO_CREDENTIAL
 const AppContext = createContext(null);
 
 const load = (key, fallback) => {
-  const raw = localStorage.getItem(key);
-  return raw ? JSON.parse(raw) : fallback;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
 };
 
 const usePersisted = (key, fallback) => {
   const [value, setValue] = useState(() => load(key, fallback));
   useEffect(() => {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify(value));
+    } catch {}
   }, [key, value]);
   return [value, setValue];
 };
