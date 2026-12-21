@@ -7,6 +7,8 @@ import Dashboard from "@/pages/Dashboard";
 import Login from "@/pages/Login";
 import Placeholder from "@/pages/Placeholder";
 import Sante from "@/pages/Sante";
+import Identite from "@/pages/Identite";
+import Parametres from "@/pages/Parametres";
 
 function App() {
   return (
@@ -17,6 +19,8 @@ function App() {
           <Route element={<AppLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="sante" element={<Sante />} />
+            <Route path="identite" element={<Identite />} />
+            <Route path="parametres" element={<Parametres />} />
             <Route path="*" element={<Placeholder />} />
           </Route>
         </Routes>

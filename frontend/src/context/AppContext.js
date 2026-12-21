@@ -3,6 +3,8 @@ import { initialEvents, initialGoals, initialHealth, initialTimeline, mockUser, 
 
 const AppContext = createContext(null);
 
+const DATA_KEYS = ["pis_events", "pis_events_v2", "pis_health", "pis_goals", "pis_context", "pis_profile", "pis_timeline"];
+
 const load = (key, fallback) => {
   try {
     const raw = localStorage.getItem(key);
@@ -47,25 +49,32 @@ const seedEvents = () => [
 ];
 
 export const AppProvider = ({ children }) => {
-  const [session, setSession] = usePersisted("pis_session", null);
+  const [auth, setAuth] = usePersisted("pis_session", null);
+  const [profile, setProfile] = usePersisted("pis_profile", mockUser);
   const [events, eventsApi] = useCollection("pis_events_v2", seedEvents, "e");
   const [health, healthApi] = useCollection("pis_health", initialHealth, "h");
-  const [goals] = usePersisted("pis_goals", initialGoals);
+  const [goals, goalsApi] = useCollection("pis_goals", initialGoals, "g");
   const [context, setContext] = usePersisted("pis_context", "Personnel");
   const [editingId, setEditingId] = useState(null);
 
   const loginWithPassword = (email, password) => {
     if (email.trim().toLowerCase() === DEMO_CREDENTIALS.email && password === DEMO_CREDENTIALS.password) {
-      setSession({ ...mockUser, provider: "password" });
+      setAuth({ provider: "password" });
       return true;
     }
     return false;
   };
-  const loginWithGoogle = () => setSession({ ...mockUser, provider: "google" });
-  const logout = () => setSession(null);
+  const loginWithGoogle = () => setAuth({ provider: "google" });
+  const logout = () => setAuth(null);
+  const updateProfile = (patch) => setProfile((p) => ({ ...p, ...patch }));
+  const resetData = () => {
+    DATA_KEYS.forEach((k) => localStorage.removeItem(k));
+    window.location.assign("/");
+  };
 
   const value = {
-    session, loginWithPassword, loginWithGoogle, logout,
+    session: auth ? { ...mockUser, ...profile, provider: auth.provider } : null,
+    loginWithPassword, loginWithGoogle, logout, updateProfile, resetData,
     context, setContext,
     events,
     contextEvents: events.filter((e) => e.context === context).sort(byDate),
@@ -74,6 +83,7 @@ export const AppProvider = ({ children }) => {
     timeline: initialTimeline,
     contextTimeline: initialTimeline.filter((t) => t.context === context),
     goals,
+    addGoal: goalsApi.add, updateGoal: goalsApi.update, deleteGoal: goalsApi.remove,
     health: [...health].sort(byDate),
     addHealth: healthApi.add, updateHealth: healthApi.update, deleteHealth: healthApi.remove,
   };

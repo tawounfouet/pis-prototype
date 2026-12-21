@@ -7,6 +7,15 @@ export const mockUser = {
   country: "France",
   timezone: "Europe/Paris",
   contexts: ["Personnel", "Professionnel", "Famille"],
+  birthDate: "1990-04-12",
+  birthPlace: "Lyon",
+  nationality: "Française",
+  maritalStatus: "Marié",
+  phone: "+33 6 12 34 56 78",
+  address: "12 rue des Lilas",
+  postalCode: "69003",
+  city: "Lyon",
+  showDaily: true,
 };
 
 export const DEMO_CREDENTIALS = { email: "thomas@pis.demo", password: "demo1234" };
@@ -36,7 +45,7 @@ export const initialHealth = [
   { id: "h2", type: "rdv", date: "2027-01-22", title: "Dentiste", description: "Contrôle et détartrage." },
   { id: "h3", type: "bilan", date: "2026-11-12", title: "Bilan sanguin", description: "Résultats dans les normes." },
   { id: "h4", type: "bilan", date: "2027-02-03", title: "Test d'effort", description: "Avant la préparation marathon." },
-  { id: "h5", type: "rappel", date: "2026-12-28", title: "Renouveler l'ordonnance", description: "Lunettes de vue." },
+  { id: "h5", type: "rappel", date: "2026-12-23", title: "Renouveler l'ordonnance", description: "Lunettes de vue." },
   { id: "h6", type: "rappel", date: "2027-03-01", title: "Rappel de vaccin", description: "Tétanos - à planifier." },
 ];
 

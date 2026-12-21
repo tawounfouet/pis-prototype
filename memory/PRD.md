@@ -8,6 +8,10 @@ Repliquer en React le tableau de bord PIS (capture fournie). Frontend seul, donn
 - Gestion des événements: clic sur une ligne « À venir » -> dialog modifier/supprimer (RecordDialog générique, EventDialog global dans AppLayout via `editingId`)
 - Recherche globale (GlobalSearch): événements, objectifs, domaines de vie, insensible aux accents
 - Page Santé (/sante): rendez-vous, bilans, rappels avec ajout/édition/suppression (`pis_health`)
+- Profil persistant (`pis_profile`, fusionné dans `session`); page Identité (/identite): état civil + coordonnées éditables
+- Page Paramètres (/parametres): fuseau horaire, interrupteur Résumé du jour, gestion des contextes (ajout/suppression gardée), réinitialisation des données, déconnexion
+- Objectifs modifiables (GoalDialog): ajout, avancement, terminé/rouvrir, suppression; stat = objectifs non terminés
+- Résumé du jour (DailySummary): événements du jour (tous contextes) + éléments santé des 7 prochains jours
 ## Backlog
 - P0: vrai backend FastAPI/Mongo + vraie auth (Google/email gérée par Emergent) — auth actuelle MOCKÉE
 - P2: pages par domaine (Finances, Documents, Identité...), objectifs éditables

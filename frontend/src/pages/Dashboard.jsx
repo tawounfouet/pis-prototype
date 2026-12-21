@@ -9,6 +9,7 @@ import Upcoming from "@/components/dashboard/Upcoming";
 import Goals from "@/components/dashboard/Goals";
 import LifeDomains from "@/components/dashboard/LifeDomains";
 import Governance from "@/components/dashboard/Governance";
+import DailySummary from "@/components/dashboard/DailySummary";
 
 export default function Dashboard() {
   const { session } = useApp();
@@ -21,6 +22,7 @@ export default function Dashboard() {
         </div>
         <AddEventDialog />
       </div>
+      <DailySummary />
       <ProfileBar />
       <StatCards />
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.03fr] gap-3">
