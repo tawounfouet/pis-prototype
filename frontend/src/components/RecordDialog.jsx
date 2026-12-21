@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-export default function RecordDialog({ open, onOpenChange, record, defaults, newTitle, editTitle, select, onSave, onDelete, testPrefix, dateLabel = "Date", dateRequired = true, number, fields = [] }) {
+export default function RecordDialog({ open, onOpenChange, record, defaults, newTitle, editTitle, select, onSave, onDelete, testPrefix, dateLabel = "Date", dateRequired = true, number, fields = [], titleLabel = "Titre" }) {
   const [form, setForm] = useState(defaults);
   const [confirm, setConfirm] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -20,7 +20,7 @@ export default function RecordDialog({ open, onOpenChange, record, defaults, new
 
   const submit = (e) => {
     e.preventDefault();
-    if (!form.title.trim()) return toast.error("Le titre est requis.");
+    if (!form.title.trim()) return toast.error(`Le champ « ${titleLabel} » est requis.`);
     if (dateRequired && !form.date) return toast.error("La date est requise.");
     if (number && !(Number(form[number.name]) > 0)) return toast.error("Le montant doit être supérieur à 0.");
     onSave({ ...form, title: form.title.trim(), ...(number ? { [number.name]: Number(form[number.name]) } : {}) });
@@ -40,7 +40,7 @@ export default function RecordDialog({ open, onOpenChange, record, defaults, new
       <DialogContent data-testid={`${testPrefix}-dialog`}>
         <DialogHeader><DialogTitle className="font-serif" data-testid={`${testPrefix}-dialog-title`}>{form.id ? editTitle : newTitle}</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <div className="grid gap-1.5"><Label htmlFor={`${testPrefix}-title`}>Titre</Label><Input id={`${testPrefix}-title`} data-testid={`${testPrefix}-title-input`} value={form.title} onChange={set("title")} /></div>
+          <div className="grid gap-1.5"><Label htmlFor={`${testPrefix}-title`}>{titleLabel}</Label><Input id={`${testPrefix}-title`} data-testid={`${testPrefix}-title-input`} value={form.title} onChange={set("title")} /></div>
           <div className="grid grid-cols-2 gap-3">
             <div className="grid gap-1.5"><Label htmlFor={`${testPrefix}-date`}>{dateLabel}</Label><Input id={`${testPrefix}-date`} type="date" data-testid={`${testPrefix}-date-input`} value={form.date} onChange={set("date")} /></div>
             <div className="grid gap-1.5">
@@ -53,7 +53,16 @@ export default function RecordDialog({ open, onOpenChange, record, defaults, new
           {fields.length > 0 && (
             <div className="grid grid-cols-2 gap-3">
               {fields.map((f) => (
-                <div key={f.name} className="grid gap-1.5"><Label htmlFor={`${testPrefix}-${f.name}`}>{f.label}</Label><Input id={`${testPrefix}-${f.name}`} type={f.type || "text"} data-testid={`${testPrefix}-${f.name}-input`} value={form[f.name]} onChange={set(f.name)} /></div>
+                <div key={f.name} className="grid gap-1.5">
+                  <Label htmlFor={`${testPrefix}-${f.name}`}>{f.label}</Label>
+                  {f.options ? (
+                    <select id={`${testPrefix}-${f.name}`} data-testid={`${testPrefix}-${f.name}-select`} value={form[f.name]} onChange={set(f.name)} className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-sm outline-none focus:border-[var(--pis-green)] transition-colors">
+                      {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  ) : (
+                    <Input id={`${testPrefix}-${f.name}`} type={f.type || "text"} data-testid={`${testPrefix}-${f.name}-input`} value={form[f.name]} onChange={set(f.name)} />
+                  )}
+                </div>
               ))}
             </div>
           )}

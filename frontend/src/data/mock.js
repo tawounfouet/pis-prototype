@@ -120,3 +120,20 @@ export const initialRefs = {
   lifeCategories: ["Naissance", "Études", "Carrière", "Famille", "Logement", "Voyage", "Autre"],
   contractTypes: ["CDI", "CDD", "Freelance", "Stage", "Alternance"],
 };
+
+export const initialRelations = [
+  { id: "r1", group: "foyer", relation: "Épouse", date: "1991-12-28", title: "Claire Awounfoet", phone: "+33 6 98 76 54 32", description: "" },
+  { id: "r2", group: "foyer", relation: "Fils", date: "2023-05-17", title: "Léo Awounfoet", phone: "", description: "" },
+  { id: "r3", group: "proche", relation: "Mère", date: "1962-01-05", title: "Marie Awounfoet", phone: "+33 6 11 22 33 44", description: "" },
+  { id: "r4", group: "proche", relation: "Sœur", date: "1993-01-15", title: "Sophie Bernard", phone: "", description: "" },
+  { id: "r5", group: "proche", relation: "Ami", date: "1989-08-22", title: "Julien Morel", phone: "", description: "Rencontré à l'université." },
+];
+
+export const initialEducation = [
+  { id: "s1", type: "diplome", status: "Validé", date: "2014-09-01", title: "Master Informatique décisionnelle", organisme: "Université", description: "" },
+  { id: "s2", type: "diplome", status: "Validé", date: "2012-07-01", title: "Licence Informatique", organisme: "Université", description: "" },
+  { id: "s3", type: "certification", status: "En cours", date: "2027-03-15", title: "Certification Linux", organisme: "", description: "Examen prévu en mars." },
+  { id: "s4", type: "certification", status: "Prévu", date: "", title: "Certification cloud", organisme: "", description: "" },
+  { id: "s5", type: "formation", status: "Validé", date: "2023-10-12", title: "Gestion de projet agile", organisme: "", description: "Formation de trois jours." },
+  { id: "s6", type: "formation", status: "En cours", date: "2026-11-02", title: "Danois débutant", organisme: "", description: "Cours du soir." },
+];

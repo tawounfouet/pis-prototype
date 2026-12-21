@@ -1,11 +1,14 @@
-import { useState } from "react";
-import { Download, Trash2, HardDrive, ShieldAlert } from "lucide-react";
+import { useRef, useState } from "react";
+import { Download, Upload, Trash2, HardDrive, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import Panel from "@/components/dashboard/Panel";
+import { parseBackup } from "@/lib/backup";
 
 export default function Confidentialite() {
-  const { session, events, goals, health, documents, finances, career, life, refs, resetData } = useApp();
+  const { session, events, goals, health, documents, finances, career, life, relations, education, refs, resetData, importData } = useApp();
+  const [pending, setPending] = useState(null);
+  const fileRef = useRef(null);
   const [confirm, setConfirm] = useState(false);
   const { provider, ...profil } = session;
 
@@ -18,10 +21,12 @@ export default function Confidentialite() {
     { key: "finances", label: "Opérations financières", count: finances.length },
     { key: "career", label: "Postes", count: career.length },
     { key: "life", label: "Événements de vie", count: life.length },
+    { key: "relations", label: "Relations", count: relations.length },
+    { key: "education", label: "Formations", count: education.length },
   ];
 
   const exportData = () => {
-    const data = { profil, evenements: events, objectifs: goals, sante: health, documents, finances, parcours: career, evenementsDeVie: life, referentiels: refs };
+    const data = { format: "pis-export", version: 1, profil, evenements: events, objectifs: goals, sante: health, documents, finances, parcours: career, evenementsDeVie: life, relations, formation: education, referentiels: refs };
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -29,6 +34,26 @@ export default function Confidentialite() {
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Export téléchargé");
+  };
+
+  const pickBackup = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) return toast.error("Fichier trop volumineux pour une sauvegarde PIS.");
+    try {
+      setPending({ name: file.name, ...parseBackup(await file.text()) });
+    } catch (err) {
+      setPending(null);
+      toast.error(err.message);
+    }
+  };
+  const restore = () => {
+    try {
+      importData(pending.entries);
+    } catch {
+      toast.error("Impossible d'enregistrer la sauvegarde dans ce navigateur.");
+    }
   };
 
   return (
@@ -54,16 +79,27 @@ export default function Confidentialite() {
             ))}
           </ul>
         </Panel>
-        <Panel testId="privacy-actions" title="Mes données, mes choix" subtitle="L'export contient toutes mes informations au format JSON, sans les fichiers joints" className="lg:col-span-2">
+        <Panel testId="privacy-actions" title="Mes données, mes choix" subtitle="L'export contient toutes mes informations au format JSON, sans les fichiers joints. Il peut être importé dans un autre navigateur." className="lg:col-span-2">
+          <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" data-testid="privacy-import-input" onChange={pickBackup} />
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" data-testid="privacy-export-btn" onClick={exportData} className="h-9 px-4 rounded-md bg-[var(--pis-green)] text-white text-sm font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity">
               <Download size={15} /> Exporter mes données
+            </button>
+            <button type="button" data-testid="privacy-import-btn" onClick={() => fileRef.current.click()} className="h-9 px-4 rounded-md border border-[var(--pis-green)] text-[var(--pis-green)] bg-white text-sm font-semibold flex items-center gap-2 hover:bg-[var(--pis-green)] hover:text-white transition-colors">
+              <Upload size={15} /> Importer une sauvegarde
             </button>
             <button type="button" data-testid="privacy-erase-btn" onClick={() => (confirm ? resetData() : setConfirm(true))} className={`h-9 px-4 rounded-md text-sm font-semibold flex items-center gap-2 transition-colors ${confirm ? "bg-red-600 text-white" : "text-red-600 border border-red-200 hover:bg-red-50"}`}>
               <Trash2 size={15} /> {confirm ? "Confirmer : effacer mes données et pièces jointes" : "Effacer toutes mes données"}
             </button>
             {confirm && <span className="text-[12.5px] text-slate-600">L'application reviendra aux données d'exemple.</span>}
           </div>
+          {pending && (
+            <div data-testid="privacy-import-confirm" className="mt-4 flex flex-wrap items-center gap-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-3">
+              <p className="flex-1 min-w-[260px] text-[13px] text-slate-800"><strong>{pending.name}</strong> contient {pending.count} élément(s). L'import <strong>remplace</strong> mes informations actuelles dans ce navigateur et retire les pièces jointes existantes.</p>
+              <button type="button" data-testid="privacy-import-cancel-btn" onClick={() => setPending(null)} className="h-9 px-4 rounded-md border border-[var(--pis-border)] bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">Annuler</button>
+              <button type="button" data-testid="privacy-import-confirm-btn" onClick={restore} className="h-9 px-4 rounded-md bg-[var(--pis-green)] text-white text-sm font-semibold hover:opacity-90 transition-opacity">Remplacer mes données</button>
+            </div>
+          )}
         </Panel>
       </div>
     </div>

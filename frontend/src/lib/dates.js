@@ -15,3 +15,10 @@ export const longFr = (d) => {
   const str = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return str.charAt(0).toUpperCase() + str.slice(1);
 };
+
+export const nextBirthday = (iso, from) => {
+  const birth = parseISO(iso);
+  let next = new Date(from.getFullYear(), birth.getMonth(), birth.getDate());
+  if (next < from) next = new Date(from.getFullYear() + 1, birth.getMonth(), birth.getDate());
+  return { date: toISO(next), days: Math.round((next - from) / 86400000), age: next.getFullYear() - birth.getFullYear() };
+};
