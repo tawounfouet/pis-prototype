@@ -1,0 +1,76 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Search, CalendarDays, Target, LayoutGrid } from "lucide-react";
+import { useApp } from "@/context/AppContext";
+import { lifeDomains } from "@/data/mock";
+import { shortFr } from "@/lib/dates";
+
+const norm = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+export default function GlobalSearch() {
+  const { events, timeline, goals, setContext, setEditingId } = useApp();
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const term = norm(q.trim());
+  const match = (...fields) => fields.some((f) => norm(f).includes(term));
+
+  const groups = !term ? [] : [
+    {
+      label: "Événements",
+      items: [...events.map((e) => ({ ...e, editable: true })), ...timeline]
+        .filter((e) => match(e.title, e.description))
+        .map((e) => ({
+          key: e.id, icon: CalendarDays, title: e.title, sub: `${shortFr(e.date)} · ${e.context}`,
+          go: () => { setContext(e.context); navigate("/"); if (e.editable) setEditingId(e.id); },
+        })),
+    },
+    {
+      label: "Objectifs",
+      items: goals.filter((g) => match(g.title)).map((g) => ({ key: g.id, icon: Target, title: g.title, sub: `Avancement : ${g.progress} %`, go: () => navigate("/") })),
+    },
+    {
+      label: "Domaines de vie",
+      items: lifeDomains.filter((d) => match(d.label, d.desc)).map((d) => ({ key: d.key, icon: LayoutGrid, title: d.label, sub: d.desc, go: () => navigate(`/${d.key}`) })),
+    },
+  ].filter((g) => g.items.length);
+
+  const pick = (item) => { item.go(); setQ(""); setOpen(false); };
+
+  return (
+    <div className="relative hidden sm:block w-[300px]">
+      <label className="flex items-center gap-2 h-9 px-3 rounded-md border border-[var(--pis-border)] bg-white focus-within:border-[var(--pis-green)] transition-colors">
+        <Search size={16} className="text-slate-500" />
+        <input
+          data-testid="global-search-input"
+          value={q}
+          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={(e) => e.key === "Escape" && (setQ(""), e.target.blur())}
+          placeholder="Rechercher dans mes informations..."
+          className="flex-1 text-sm outline-none bg-transparent placeholder:text-slate-500"
+        />
+      </label>
+      {open && term && (
+        <div data-testid="global-search-results" className="pis-rise absolute right-0 top-11 z-50 w-[360px] max-h-[380px] overflow-y-auto bg-white border border-[var(--pis-border)] rounded-lg shadow-lg p-2">
+          {groups.length === 0 && <p data-testid="global-search-empty" className="px-2 py-3 text-sm text-slate-500">Aucun résultat pour « {q.trim()} ».</p>}
+          {groups.map((g) => (
+            <div key={g.label} className="mb-1 last:mb-0">
+              <div className="px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{g.label}</div>
+              {g.items.map((it) => (
+                <button key={it.key} type="button" data-testid={`search-result-${it.key}`} onMouseDown={(e) => { e.preventDefault(); pick(it); }} className="w-full flex items-center gap-3 px-2 py-2 rounded-md text-left hover:bg-[var(--pis-green-soft)]/60 transition-colors">
+                  <it.icon size={16} className="shrink-0 text-[var(--pis-green)]" />
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-semibold text-slate-900 truncate">{it.title}</span>
+                    <span className="block text-[11.5px] text-slate-600 truncate">{it.sub}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

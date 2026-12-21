@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { initialEvents, initialGoals, initialTimeline, mockUser, DEMO_CREDENTIALS } from "@/data/mock";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { initialEvents, initialGoals, initialHealth, initialTimeline, mockUser, DEMO_CREDENTIALS } from "@/data/mock";
 
 const AppContext = createContext(null);
 
@@ -13,7 +13,7 @@ const load = (key, fallback) => {
 };
 
 const usePersisted = (key, fallback) => {
-  const [value, setValue] = useState(() => load(key, fallback));
+  const [value, setValue] = useState(() => load(key, null) ?? (typeof fallback === "function" ? fallback() : fallback));
   useEffect(() => {
     try {
       if (value === null) localStorage.removeItem(key);
@@ -23,12 +23,36 @@ const usePersisted = (key, fallback) => {
   return [value, setValue];
 };
 
+const useCollection = (key, fallback, prefix) => {
+  const [items, setItems] = usePersisted(key, fallback);
+  const api = useMemo(
+    () => ({
+      add: (item) => setItems((p) => [...p, { ...item, id: `${prefix}${Date.now()}` }]),
+      update: (id, patch) => setItems((p) => p.map((i) => (i.id === id ? { ...i, ...patch } : i))),
+      remove: (id) => setItems((p) => p.filter((i) => i.id !== id)),
+    }),
+    [setItems, prefix]
+  );
+  return [items, api];
+};
+
+const byDate = (a, b) => a.date.localeCompare(b.date);
+
+// Keeps events created before contexts existed
+const seedEvents = () => [
+  ...initialEvents,
+  ...load("pis_events", [])
+    .filter((e) => !initialEvents.some((i) => i.id === e.id))
+    .map((e) => ({ ...e, context: "Personnel" })),
+];
+
 export const AppProvider = ({ children }) => {
   const [session, setSession] = usePersisted("pis_session", null);
-  const [events, setEvents] = usePersisted("pis_events", initialEvents);
-  const [timeline] = usePersisted("pis_timeline", initialTimeline);
+  const [events, eventsApi] = useCollection("pis_events_v2", seedEvents, "e");
+  const [health, healthApi] = useCollection("pis_health", initialHealth, "h");
   const [goals] = usePersisted("pis_goals", initialGoals);
   const [context, setContext] = usePersisted("pis_context", "Personnel");
+  const [editingId, setEditingId] = useState(null);
 
   const loginWithPassword = (email, password) => {
     if (email.trim().toLowerCase() === DEMO_CREDENTIALS.email && password === DEMO_CREDENTIALS.password) {
@@ -39,16 +63,22 @@ export const AppProvider = ({ children }) => {
   };
   const loginWithGoogle = () => setSession({ ...mockUser, provider: "google" });
   const logout = () => setSession(null);
-  const addEvent = (evt) =>
-    setEvents((prev) => [...prev, { ...evt, id: `e${Date.now()}` }].sort((a, b) => a.date.localeCompare(b.date)));
 
-  return (
-    <AppContext.Provider
-      value={{ session, loginWithPassword, loginWithGoogle, logout, events, addEvent, timeline, goals, context, setContext }}
-    >
-      {children}
-    </AppContext.Provider>
-  );
+  const value = {
+    session, loginWithPassword, loginWithGoogle, logout,
+    context, setContext,
+    events,
+    contextEvents: events.filter((e) => e.context === context).sort(byDate),
+    addEvent: eventsApi.add, updateEvent: eventsApi.update, deleteEvent: eventsApi.remove,
+    editingId, setEditingId,
+    timeline: initialTimeline,
+    contextTimeline: initialTimeline.filter((t) => t.context === context),
+    goals,
+    health: [...health].sort(byDate),
+    addHealth: healthApi.add, updateHealth: healthApi.update, deleteHealth: healthApi.remove,
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
 
 export const useApp = () => useContext(AppContext);

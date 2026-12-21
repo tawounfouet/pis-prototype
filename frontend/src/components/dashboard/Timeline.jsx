@@ -3,9 +3,10 @@ import { shortFr } from "@/lib/dates";
 import Panel from "./Panel";
 
 export default function Timeline() {
-  const { timeline } = useApp();
+  const { contextTimeline: timeline } = useApp();
   return (
     <Panel testId="timeline-panel" title="Chronologie personnelle" subtitle="Mes activités et événements récents">
+      {timeline.length === 0 && <p data-testid="timeline-empty" className="text-sm text-slate-500">Aucune activité récente dans ce contexte.</p>}
       <ol className="relative mt-4 ml-2">
         {timeline.map((t, i) => (
           <li key={t.id} data-testid={`timeline-item-${t.id}`} className="relative flex items-start gap-5 pb-6 last:pb-2">

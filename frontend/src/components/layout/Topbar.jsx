@@ -1,4 +1,5 @@
-import { Home, ChevronRight, Search, LogOut } from "lucide-react";
+import { Home, ChevronRight, LogOut } from "lucide-react";
+import GlobalSearch from "./GlobalSearch";
 import { useLocation } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
 import { NAV } from "./Sidebar";
@@ -20,10 +21,7 @@ export default function Topbar() {
         <span className="font-semibold text-slate-800">{current}</span>
       </div>
       <div className="flex items-center gap-4">
-        <label className="hidden sm:flex items-center gap-2 w-[300px] h-9 px-3 rounded-md border border-[var(--pis-border)] bg-white focus-within:border-[var(--pis-green)] transition-colors">
-          <Search size={16} className="text-slate-500" />
-          <input data-testid="global-search-input" placeholder="Rechercher dans mes informations..." className="flex-1 text-sm outline-none bg-transparent placeholder:text-slate-500" />
-        </label>
+        <GlobalSearch />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button data-testid="user-menu-trigger" className="w-9 h-9 rounded-full bg-[var(--pis-green)] text-white text-sm font-semibold hover:opacity-90 transition-opacity">{initials}</button>

@@ -6,6 +6,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import Dashboard from "@/pages/Dashboard";
 import Login from "@/pages/Login";
 import Placeholder from "@/pages/Placeholder";
+import Sante from "@/pages/Sante";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route element={<AppLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="sante" element={<Sante />} />
             <Route path="*" element={<Placeholder />} />
           </Route>
         </Routes>
