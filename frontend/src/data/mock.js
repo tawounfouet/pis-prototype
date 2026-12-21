@@ -50,12 +50,39 @@ export const initialHealth = [
 ];
 
 export const initialGoals = [
-  { id: "g1", icon: "run", title: "Marathon de Copenhague 2027", progress: 60 },
-  { id: "g2", icon: "cert", title: "Certification Linux", progress: 75 },
-  { id: "g3", icon: "laptop", title: "Projet PIS", progress: 90 },
+  { id: "g1", context: "Personnel", icon: "run", title: "Marathon de Copenhague 2027", progress: 60 },
+  { id: "g2", context: "Personnel", icon: "cert", title: "Certification Linux", progress: 75 },
+  { id: "g3", context: "Personnel", icon: "laptop", title: "Projet PIS", progress: 90 },
+  { id: "g4", context: "Professionnel", icon: "laptop", title: "Migration plateforme data", progress: 45 },
+  { id: "g5", context: "Professionnel", icon: "cert", title: "Certification cloud", progress: 30 },
+  { id: "g6", context: "Famille", icon: "laptop", title: "Vacances d'été 2027", progress: 20 },
+  { id: "g7", context: "Famille", icon: "run", title: "Sortie sportive mensuelle", progress: 50 },
 ];
 
-export const mockStats = { documentsToReview: 2, dataQuality: 96 };
+export const DOC_CATEGORIES = ["Identité", "Santé", "Finances", "Logement", "Véhicule", "Formation", "Autre"];
+
+export const initialDocuments = [
+  { id: "d1", category: "Identité", date: "2031-06-14", title: "Passeport", description: "Valable 10 ans.", flagged: false },
+  { id: "d2", category: "Identité", date: "2027-01-10", title: "Carte d'identité", description: "Renouvellement à prévoir.", flagged: false },
+  { id: "d3", category: "Finances", date: "", title: "Avis d'imposition 2026", description: "Montant à contrôler.", flagged: true },
+  { id: "d4", category: "Logement", date: "2027-09-01", title: "Attestation d'assurance habitation", description: "", flagged: false },
+  { id: "d5", category: "Véhicule", date: "2033-03-02", title: "Permis de conduire", description: "", flagged: false },
+  { id: "d6", category: "Formation", date: "", title: "Diplôme de master", description: "Sans date d'expiration.", flagged: false },
+];
+
+export const initialFinances = [
+  { id: "f1", type: "revenu", date: "2026-12-01", title: "Salaire", amount: 3200, description: "" },
+  { id: "f2", type: "revenu", date: "2026-12-10", title: "Mission freelance", amount: 450, description: "" },
+  { id: "f3", type: "depense", date: "2026-12-03", title: "Loyer", amount: 1100, description: "" },
+  { id: "f4", type: "depense", date: "2026-12-05", title: "Abonnements", amount: 65, description: "Téléphone, internet, streaming." },
+  { id: "f5", type: "depense", date: "2026-12-08", title: "Transport", amount: 86, description: "" },
+  { id: "f6", type: "depense", date: "2026-12-12", title: "Courses", amount: 420, description: "" },
+  { id: "f7", type: "revenu", date: "2026-11-01", title: "Salaire", amount: 3200, description: "" },
+  { id: "f8", type: "depense", date: "2026-11-03", title: "Loyer", amount: 1100, description: "" },
+  { id: "f9", type: "depense", date: "2026-11-14", title: "Courses", amount: 390, description: "" },
+];
+
+export const mockStats = { dataQuality: 96 };
 
 export const lifeDomains = [
   { key: "identite", label: "Identité", desc: "État civil, contact, etc.", icon: "User" },

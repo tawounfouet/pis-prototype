@@ -7,12 +7,12 @@ import Panel from "./Panel";
 const ICONS = { run: PersonStanding, cert: GraduationCap, laptop: Laptop };
 
 export default function Goals() {
-  const { goals, updateGoal } = useApp();
+  const { contextGoals: goals, updateGoal } = useApp();
   const [dialog, setDialog] = useState({ open: false, goal: null });
   return (
     <Panel testId="goals-panel" title="Objectifs" subtitle="Mes objectifs en cours et leur avancement">
       <ul className="flex flex-col gap-0.5">
-        {goals.length === 0 && <li data-testid="goals-empty" className="text-sm text-slate-500">Aucun objectif pour le moment.</li>}
+        {goals.length === 0 && <li data-testid="goals-empty" className="text-sm text-slate-500">Aucun objectif dans ce contexte.</li>}
         {goals.map((g) => {
           const Icon = ICONS[g.icon] || Laptop;
           const pct = g.done ? 100 : g.progress;

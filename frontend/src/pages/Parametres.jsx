@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 const TIMEZONES = ["Europe/Paris", "Europe/London", "Europe/Copenhagen", "Africa/Douala", "America/New_York", "America/Montreal", "Asia/Tokyo"];
 
 export default function Parametres() {
-  const { session, updateProfile, context, events, resetData, logout } = useApp();
+  const { session, updateProfile, context, events, goals, resetData, logout } = useApp();
   const [name, setName] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
   const zones = TIMEZONES.includes(session.timezone) ? TIMEZONES : [session.timezone, ...TIMEZONES];
@@ -26,9 +26,9 @@ export default function Parametres() {
   };
 
   const removeContext = (c) => {
-    const count = events.filter((e) => e.context === c).length;
+    const count = [...events, ...goals].filter((e) => e.context === c).length;
     if (c === context) return toast.error("Impossible de supprimer le contexte actif.");
-    if (count) return toast.error(`Ce contexte contient ${count} événement(s). Déplacez-les ou supprimez-les d'abord.`);
+    if (count) return toast.error(`Ce contexte contient ${count} événement(s) ou objectif(s). Déplacez-les ou supprimez-les d'abord.`);
     updateProfile({ contexts: session.contexts.filter((x) => x !== c) });
     toast.success("Contexte supprimé");
   };

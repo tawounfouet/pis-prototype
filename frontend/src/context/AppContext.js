@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { initialEvents, initialGoals, initialHealth, initialTimeline, mockUser, DEMO_CREDENTIALS } from "@/data/mock";
+import { initialDocuments, initialEvents, initialFinances, initialGoals, initialHealth, initialTimeline, mockUser, DEMO_CREDENTIALS } from "@/data/mock";
 
 const AppContext = createContext(null);
 
-const DATA_KEYS = ["pis_events", "pis_events_v2", "pis_health", "pis_goals", "pis_context", "pis_profile", "pis_timeline"];
+const DATA_KEYS = ["pis_events", "pis_events_v2", "pis_health", "pis_goals", "pis_goals_v2", "pis_documents", "pis_finances", "pis_context", "pis_profile", "pis_timeline"];
 
 const load = (key, fallback) => {
   try {
@@ -40,20 +40,22 @@ const useCollection = (key, fallback, prefix) => {
 
 const byDate = (a, b) => a.date.localeCompare(b.date);
 
-// Keeps events created before contexts existed
-const seedEvents = () => [
-  ...initialEvents,
-  ...load("pis_events", [])
-    .filter((e) => !initialEvents.some((i) => i.id === e.id))
+// Keeps records created before contexts existed
+const seed = (initial, legacyKey) => () => [
+  ...initial,
+  ...load(legacyKey, [])
+    .filter((e) => !initial.some((i) => i.id === e.id))
     .map((e) => ({ ...e, context: "Personnel" })),
 ];
 
 export const AppProvider = ({ children }) => {
   const [auth, setAuth] = usePersisted("pis_session", null);
   const [profile, setProfile] = usePersisted("pis_profile", mockUser);
-  const [events, eventsApi] = useCollection("pis_events_v2", seedEvents, "e");
+  const [events, eventsApi] = useCollection("pis_events_v2", seed(initialEvents, "pis_events"), "e");
   const [health, healthApi] = useCollection("pis_health", initialHealth, "h");
-  const [goals, goalsApi] = useCollection("pis_goals", initialGoals, "g");
+  const [goals, goalsApi] = useCollection("pis_goals_v2", seed(initialGoals, "pis_goals"), "g");
+  const [documents, documentsApi] = useCollection("pis_documents", initialDocuments, "d");
+  const [finances, financesApi] = useCollection("pis_finances", initialFinances, "f");
   const [context, setContext] = usePersisted("pis_context", "Personnel");
   const [editingId, setEditingId] = useState(null);
 
@@ -83,6 +85,11 @@ export const AppProvider = ({ children }) => {
     timeline: initialTimeline,
     contextTimeline: initialTimeline.filter((t) => t.context === context),
     goals,
+    contextGoals: goals.filter((g) => g.context === context),
+    documents,
+    addDocument: documentsApi.add, updateDocument: documentsApi.update, deleteDocument: documentsApi.remove,
+    finances: [...finances].sort(byDate),
+    addFinance: financesApi.add, updateFinance: financesApi.update, deleteFinance: financesApi.remove,
     addGoal: goalsApi.add, updateGoal: goalsApi.update, deleteGoal: goalsApi.remove,
     health: [...health].sort(byDate),
     addHealth: healthApi.add, updateHealth: healthApi.update, deleteHealth: healthApi.remove,

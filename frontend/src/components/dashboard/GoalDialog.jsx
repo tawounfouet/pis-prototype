@@ -14,14 +14,15 @@ export const GOAL_KINDS = [
 ];
 
 export default function GoalDialog({ open, onOpenChange, goal }) {
-  const { addGoal, updateGoal, deleteGoal } = useApp();
+  const { session, context, addGoal, updateGoal, deleteGoal } = useApp();
   const [form, setForm] = useState(empty);
   const [confirm, setConfirm] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    setForm(goal || empty);
+    setForm(goal || { ...empty, context });
     setConfirm(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, goal]);
 
   const submit = (e) => {
@@ -47,11 +48,19 @@ export default function GoalDialog({ open, onOpenChange, goal }) {
         <DialogHeader><DialogTitle className="font-serif">{form.id ? "Modifier l'objectif" : "Nouvel objectif"}</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div className="grid gap-1.5"><Label htmlFor="goal-title">Titre</Label><Input id="goal-title" data-testid="goal-title-input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor="goal-context">Contexte</Label>
+            <select id="goal-context" data-testid="goal-context-select" value={form.context} onChange={(e) => setForm({ ...form, context: e.target.value })} className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-sm outline-none focus:border-[var(--pis-green)] transition-colors">
+              {session.contexts.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
           <div className="grid gap-1.5">
             <Label htmlFor="goal-kind">Catégorie</Label>
             <select id="goal-kind" data-testid="goal-kind-select" value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })} className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-sm outline-none focus:border-[var(--pis-green)] transition-colors">
               {GOAL_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
             </select>
+          </div>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="goal-progress">Avancement : <span data-testid="goal-progress-value" className="font-semibold text-[var(--pis-green)]">{form.progress} %</span></Label>

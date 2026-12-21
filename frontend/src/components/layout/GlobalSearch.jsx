@@ -27,7 +27,7 @@ export default function GlobalSearch() {
     },
     {
       label: "Objectifs",
-      items: goals.filter((g) => match(g.title)).map((g) => ({ key: g.id, icon: Target, title: g.title, sub: `Avancement : ${g.progress} %`, go: () => navigate("/") })),
+      items: goals.filter((g) => match(g.title)).map((g) => ({ key: g.id, icon: Target, title: g.title, sub: `Avancement : ${g.done ? 100 : g.progress} % · ${g.context}`, go: () => { setContext(g.context); navigate("/"); } })),
     },
     {
       label: "Domaines de vie",
