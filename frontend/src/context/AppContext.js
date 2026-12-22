@@ -74,6 +74,8 @@ export const AppProvider = ({ children }) => {
   const [data, setDataState] = useState(null);
   const [sync, setSync] = useState("saved");
   const [editingId, setEditingId] = useState(null);
+  const live = useRef({});
+  live.current = { user, userId };
   const ref = useRef({ version: 0, dirty: false, saving: false, legacy: false, data: null, timer: null });
 
   const request = useCallback(async (method, body) => fetch(API_URL, {
@@ -92,6 +94,7 @@ export const AppProvider = ({ children }) => {
       const res = await request("GET");
       if (!res.ok) throw new Error(String(res.status));
       const body = await res.json();
+      if (live.current.userId !== userId) return;
       r.version = body.version;
       r.dirty = false;
       if (body.data && cached?.dirty && cached.version === body.version) {
@@ -102,18 +105,19 @@ export const AppProvider = ({ children }) => {
       } else {
         const legacy = cached ? null : readLegacy();
         if (legacy || cached?.legacy) r.legacy = true;
-        next = cached?.data || legacy || emptyData(user);
+        next = cached?.data || legacy || emptyData(live.current.user);
         r.dirty = true;
       }
       setSync(r.dirty ? "saving" : "saved");
     } catch {
+      if (live.current.userId !== userId) return;
       if (!cached) return setStatus("error");
       next = cached.data;
       r.version = cached.version;
       r.dirty = true;
       setSync("offline");
     }
-    setDataState(normalize(next, user));
+    setDataState(normalize(next, live.current.user));
     setStatus("ready");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, request]);
@@ -177,7 +181,13 @@ export const AppProvider = ({ children }) => {
     setDataState((d) => (typeof updater === "function" ? updater(d) : updater));
   }, []);
 
-  if (!data || status !== "ready") {
+  const logout = async () => {
+    clearTimeout(ref.current.timer);
+    await push();
+    signOut();
+  };
+
+  if (!isSignedIn || !data || status !== "ready") {
     const value = { authLoaded: isLoaded, signedIn: !!isSignedIn, status, session: null, retry: load, logout: () => signOut() };
     return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
   }
@@ -199,10 +209,10 @@ export const AppProvider = ({ children }) => {
     authLoaded: true, signedIn: true, status, sync, retry: load,
     session: { ...profile, initials: `${profile.firstName?.[0] || ""}${profile.lastName?.[0] || ""}`.toUpperCase() || "?" },
     accountEmail: user?.primaryEmailAddress?.emailAddress || "",
-    logout: () => signOut(),
+    logout,
     updateProfile: (patch) => setData((d) => ({ ...d, profile: { ...d.profile, ...patch } })),
     resetData: (mode) => { dropFiles(); setData(mode === "sample" ? sampleData() : emptyData(user)); },
-    importData: (entries) => { dropFiles(); setData((d) => normalize({ ...d, ...Object.fromEntries(entries) }, user)); },
+    importData: (entries) => { dropFiles(); setData((d) => normalize({ profile: d.profile, context: d.context, refs: d.refs, ...Object.fromEntries(entries) }, user)); },
     context, setContext: (c) => setData((d) => ({ ...d, context: c })),
     events: data.events,
     contextEvents: data.events.filter((e) => e.context === context).sort(byDate),
