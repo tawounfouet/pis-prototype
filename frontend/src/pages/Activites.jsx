@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, Pencil, Activity, Route, Timer } from "lucide-react";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 import { useApp } from "@/context/AppContext";
 import { SPORTS, TODAY } from "@/data/mock";
 import { parseISO, shortFr, toISO } from "@/lib/dates";
@@ -23,13 +25,24 @@ const Total = ({ icon: Icon, label, value, testId }) => (
 );
 
 export default function Activites() {
-  const { activities, addActivity, updateActivity, deleteActivity } = useApp();
+  const { session, updateProfile, activities, addActivity, updateActivity, deleteActivity } = useApp();
+  const [targetInput, setTargetInput] = useState(String(session.weeklyKmTarget || ""));
   const [monday, setMonday] = useState(addDays(TODAY, -((TODAY.getDay() + 6) % 7)));
   const [dialog, setDialog] = useState({ open: false, record: null });
   const start = toISO(monday);
   const end = toISO(addDays(monday, 6));
   const week = activities.filter((a) => a.date >= start && a.date <= end).sort((a, b) => b.date.localeCompare(a.date));
   const today = toISO(TODAY);
+  const target = Number(session.weeklyKmTarget) || 0;
+  const distance = sum(week, "distance");
+  const pct = target ? Math.round((distance / target) * 100) : 0;
+  const saveTarget = (e) => {
+    e.preventDefault();
+    const value = Number(targetInput);
+    if (targetInput !== "" && !(value >= 0)) return toast.error("L'objectif doit être un nombre positif.");
+    updateProfile({ weeklyKmTarget: value || 0 });
+    toast.success(value ? "Objectif hebdomadaire enregistré" : "Objectif hebdomadaire retiré");
+  };
   const save = (f) => {
     const data = { ...f, duration: Number(f.duration) || 0 };
     if (f.id) updateActivity(f.id, data);
@@ -41,7 +54,7 @@ export default function Activites() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Activités</h1>
-          <p className="text-[15px] text-slate-700">Séances de sport et total de la semaine · données d'exemple modifiables</p>
+          <p className="text-[15px] text-slate-700">Séances de sport et total de la semaine</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 h-9 px-1 rounded-md border border-[var(--pis-border)] bg-white">
@@ -56,9 +69,29 @@ export default function Activites() {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Total testId="activities-total-sessions" icon={Activity} label="Séances" value={week.length} />
-        <Total testId="activities-total-distance" icon={Route} label="Distance de la semaine" value={km(sum(week, "distance"))} />
+        <Total testId="activities-total-distance" icon={Route} label="Distance de la semaine" value={km(distance)} />
         <Total testId="activities-total-duration" icon={Timer} label="Durée de la semaine" value={hm(sum(week, "duration"))} />
       </div>
+      <Panel testId="activities-target" title="Objectif de la semaine" subtitle="Distance visée chaque semaine, tous sports confondus">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex-1 min-w-[260px]">
+            {target ? (
+              <>
+                <div className="flex items-baseline justify-between text-[13px] mb-1.5">
+                  <span data-testid="activities-target-progress" className="font-semibold text-slate-900">{km(distance)} sur {km(target)} · {pct} %</span>
+                  <span data-testid="activities-target-remaining" className={distance >= target ? "font-semibold text-[var(--pis-green)]" : "text-slate-600"}>{distance >= target ? "Objectif atteint" : `Encore ${km(target - distance)}`}</span>
+                </div>
+                <div className="h-3 rounded-full bg-slate-200 overflow-hidden"><div className="h-full rounded-full bg-[var(--pis-green)] transition-[width] duration-300" style={{ width: `${Math.min(pct, 100)}%` }} /></div>
+              </>
+            ) : <p data-testid="activities-target-none" className="text-sm text-slate-500">Aucun objectif défini. Indiquez une distance pour suivre votre progression.</p>}
+          </div>
+          <form onSubmit={saveTarget} className="flex items-center gap-2">
+            <Input type="number" min="0" step="0.5" data-testid="activities-target-input" aria-label="Objectif hebdomadaire en kilomètres" value={targetInput} onChange={(e) => setTargetInput(e.target.value)} className="w-[90px]" />
+            <span className="text-[13px] text-slate-600">km / semaine</span>
+            <button type="submit" data-testid="activities-target-save-btn" className="h-9 px-4 rounded-md border border-[var(--pis-green)] text-[var(--pis-green)] text-[13px] font-semibold hover:bg-[var(--pis-green)] hover:text-white transition-colors">Enregistrer</button>
+          </form>
+        </div>
+      </Panel>
       <Panel testId="activities-panel" title="Séances de la semaine" subtitle="Cliquer sur une séance pour la modifier ou la supprimer">
         <ul className="flex flex-col gap-0.5">
           {week.length === 0 && <li data-testid="activities-empty" className="text-sm text-slate-500 py-2">Aucune séance cette semaine.</li>}

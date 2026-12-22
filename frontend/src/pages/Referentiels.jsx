@@ -44,10 +44,11 @@ const ListEditor = ({ id, title, subtitle, values, usage, onChange }) => {
 };
 
 export default function Referentiels() {
-  const { refs, updateRefs, documents, life, career, session } = useApp();
+  const { refs, updateRefs, documents, life, career, finances, session } = useApp();
   const lists = [
     { id: "docCategories", title: "Catégories de documents", subtitle: "Utilisées dans la page Documents", usage: (v) => documents.filter((d) => d.category === v).length },
     { id: "lifeCategories", title: "Catégories d'événements de vie", subtitle: "Utilisées dans la page Événements de vie", usage: (v) => life.filter((l) => l.category === v).length },
+    { id: "expenseCategories", title: "Catégories de dépenses", subtitle: "Utilisées dans le budget de la page Finances", usage: (v) => finances.filter((f) => f.type === "depense" && f.category === v).length },
     { id: "contractTypes", title: "Types de contrat", subtitle: "Utilisés dans le Parcours professionnel", usage: (v) => career.filter((c) => c.type === v).length },
   ];
   return (

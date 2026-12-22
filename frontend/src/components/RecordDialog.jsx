@@ -10,6 +10,7 @@ export default function RecordDialog({ open, onOpenChange, record, defaults, new
   const [form, setForm] = useState(defaults);
   const [confirm, setConfirm] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const shownFields = fields.filter((f) => !f.showIf || f.showIf(form));
 
   useEffect(() => {
     if (!open) return;
@@ -50,9 +51,9 @@ export default function RecordDialog({ open, onOpenChange, record, defaults, new
               </select>
             </div>
           </div>
-          {fields.length > 0 && (
+          {shownFields.length > 0 && (
             <div className="grid grid-cols-2 gap-3">
-              {fields.map((f) => (
+              {shownFields.map((f) => (
                 <div key={f.name} className="grid gap-1.5">
                   <Label htmlFor={`${testPrefix}-${f.name}`}>{f.label}</Label>
                   {f.options ? (

@@ -1,30 +1,22 @@
 # PIS – Personal Information System (PRD)
 ## Problem
-Repliquer en React le tableau de bord PIS (capture fournie). Frontend seul, données mockées (localStorage).
+Repliquer en React le tableau de bord PIS (capture fournie), puis l'étendre en vraie application personnelle multi-comptes.
+
+## Architecture
+- Frontend React (CRA/craco), contexte unique `src/context/AppContext.js`, pages dans `src/pages`, dialog générique `components/RecordDialog.jsx`
+- Auth: Clerk géré par Emergent (email + mot de passe, Google). `backend/clerk_auth.py` (copié de la recette, ne pas réécrire), `components/auth/ClerkAuthProvider.jsx`, pages `/sign-in/*` et `/sign-up/*` (`pages/Login.jsx`)
+- Données: un document par compte dans Mongo `user_data` {user_id, data_json, version, updated_at}. `GET/PUT /api/me/data` protégés par `require_user`; verrou optimiste (`base_version`, 409 si périmé), 1,5 Mo max, champs inconnus refusés (422)
+- Synchronisation front: état complet en mémoire, envoi différé 0,8 s, copie par compte dans localStorage `pis:{userId}` (choix utilisateur: en ligne + copie navigateur par compte), indicateur `sync-status` dans la Topbar, reprise hors ligne
+- Anciennes données sans connexion (clés `pis_*`) rattachées au premier compte qui se connecte sur le navigateur, puis supprimées; nouveau compte = espace vide au nom du compte
+- Pièces jointes des documents: IndexedDB du navigateur uniquement (choix utilisateur), `lib/files.js`
+- `TODAY` = date réelle du jour (plus de date figée)
+
 ## Implémenté (déc. 2026)
-- Login MOCKÉ (email/mdp thomas@pis.demo / demo1234 + bouton Google simulé), garde de route
-- Dashboard fidèle: sidebar, topbar, profil, 4 stats, chronologie, à venir + mini-calendrier, objectifs, domaines de vie, gouvernance
-- Filtre par contexte: événements + chronologie ont un `context`; À venir, stat, calendrier, chronologie filtrés (clé `pis_events_v2`)
-- Gestion des événements: clic sur une ligne « À venir » -> dialog modifier/supprimer (RecordDialog générique, EventDialog global dans AppLayout via `editingId`)
-- Recherche globale (GlobalSearch): événements, objectifs, domaines de vie, insensible aux accents
-- Page Santé (/sante): rendez-vous, bilans, rappels avec ajout/édition/suppression (`pis_health`)
-- Profil persistant (`pis_profile`, fusionné dans `session`); page Identité (/identite): état civil + coordonnées éditables
-- Page Paramètres (/parametres): fuseau horaire, interrupteur Résumé du jour, gestion des contextes (ajout/suppression gardée), réinitialisation des données, déconnexion
-- Objectifs modifiables (GoalDialog): ajout, avancement, terminé/rouvrir, suppression; stat = objectifs non terminés
-- Résumé du jour (DailySummary): événements du jour (tous contextes) + éléments santé des 7 prochains jours
-- Objectifs par contexte (`pis_goals_v2`, champ `context`): panneau, stat et recherche filtrés/étiquetés
-- Page Documents (/documents, `pis_documents`): liste, date d'expiration facultative, statut auto (expiré / expire sous 30 j) + signalement manuel, filtre « À vérifier »; stat du dashboard calculée (lib/documents.js)
-- Page Finances (/finances, `pis_finances`): revenus/dépenses par mois, totaux + solde, ajout/édition/suppression (RecordDialog avec champ montant)
-- Pas de téléversement de fichiers (non demandé) ; si ajouté plus tard -> skill object-storage + backend
-- Pièces jointes des documents: PDF/images (15 Mo max) stockés dans IndexedDB du navigateur (lib/files.js) — choix utilisateur « dans ce navigateur uniquement »; ouverture dans un nouvel onglet, retrait, effacés à la réinitialisation
-- Résumé du jour: 3e colonne documents expirés / expirant sous 30 jours
-- Pages Événements de vie (/evenements, `pis_life`), Parcours professionnel (/carriere, `pis_career`), Référentiels (/referentiels, `pis_refs`: catégories documents / événements de vie, types de contrat, suppression bloquée si utilisée), Confidentialité (/confidentialite: état du stockage, inventaire, export JSON, effacement)
-- Pages Relations & foyer (/relations, `pis_relations`: foyer/proches, anniversaire, prochain âge) et Formation (/formation, `pis_education`: diplômes, certifications, formations, statut Validé/En cours/Prévu)
-- Résumé du jour: 4e colonne anniversaires des 30 prochains jours
-- Sauvegarde complète: export JSON versionné + import validé (lib/backup.js) sur la page Confidentialité, remplace les données du navigateur (pièces jointes non incluses)
-- Page Activités (/activites, `pis_activities`): séances de sport, navigation par semaine (lun–dim), totaux séances / distance / durée; incluse dans export/import
-- Recherche globale étendue: documents, relations, formation, finances (navigation vers la page)
-- Plus aucune page en squelette (Placeholder ne sert qu'aux routes inconnues)
+- Dashboard: sidebar repliable (préférence par appareil), topbar + recherche globale (événements, objectifs, documents, relations, formation, finances, domaines), résumé du jour (événements, santé 7 j, documents sous 30 j, anniversaires 30 j), stats, chronologie (inclut les événements passés), à venir + calendrier, objectifs éditables par contexte, domaines, gouvernance
+- Contextes (Personnel/Professionnel/Famille, gérables dans Paramètres)
+- Pages: Identité, Relations & foyer, Santé, Finances (totaux, solde, budget par catégorie en barres), Parcours professionnel, Formation, Activités (semaine, totaux, objectif km hebdo), Documents (échéances, signalement, pièces jointes), Événements de vie, Référentiels, Confidentialité (export/import JSON, effacement), Paramètres
+- Tests: /app/tests/clerk_test_users.py, /app/auth_testing.md
+
 ## Backlog
-- P0: vrai backend FastAPI/Mongo + vraie auth (Google/email gérée par Emergent) — auth actuelle MOCKÉE
-- P2: pages par domaine (Finances, Documents, Identité...), objectifs éditables
+- P1: interface Clerk en français, séances sans distance, pièces jointes en ligne (object storage) si souhaité
+- P2: objectifs liés aux activités, graphiques d'évolution, menu mobile (sidebar masquée sous 768 px)

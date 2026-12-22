@@ -1,10 +1,12 @@
 import asyncio
 from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Query
+import json
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, Query
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo import ASCENDING, DESCENDING, IndexModel
+from pymongo.errors import DuplicateKeyError
 import os
 import logging
 from pathlib import Path
@@ -12,6 +14,11 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List
 import uuid
 from datetime import datetime, timezone
+
+try:  # launched as `backend.server` (the default)
+    from backend.clerk_auth import clerk_router, require_user
+except ModuleNotFoundError:  # launched from inside backend/ as `server`
+    from clerk_auth import clerk_router, require_user
 
 
 ROOT_DIR = Path(__file__).parent
@@ -27,6 +34,9 @@ INDEXES: dict[str, list[IndexModel]] = {
     "status_checks": [
         IndexModel([("id", ASCENDING)], name="id", unique=True),
         IndexModel([("timestamp", DESCENDING)], name="timestamp_desc"),
+    ],
+    "user_data": [
+        IndexModel([("user_id", ASCENDING)], name="user_id", unique=True),
     ],
 }
 
@@ -86,8 +96,67 @@ async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
     
     return status_checks
 
+MAX_STATE_BYTES = 1_500_000
+Records = Field(default_factory=list, max_length=5000)
+
+
+class UserState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    profile: dict
+    context: str = Field(max_length=80)
+    refs: dict
+    timeline: List[dict] = Records
+    events: List[dict] = Records
+    goals: List[dict] = Records
+    health: List[dict] = Records
+    documents: List[dict] = Records
+    finances: List[dict] = Records
+    life: List[dict] = Records
+    career: List[dict] = Records
+    relations: List[dict] = Records
+    education: List[dict] = Records
+    activities: List[dict] = Records
+
+
+class SaveUserState(BaseModel):
+    data: UserState
+    base_version: int = Field(ge=0)
+
+
+@api_router.get("/me/data")
+async def get_my_data(user: dict = Depends(require_user)):
+    doc = await db.user_data.find_one({"user_id": user["user_id"]}, {"_id": 0, "data_json": 1, "version": 1})
+    if not doc:
+        return {"data": None, "version": 0}
+    return {"data": json.loads(doc["data_json"]), "version": doc["version"]}
+
+
+@api_router.put("/me/data")
+async def save_my_data(body: SaveUserState, user: dict = Depends(require_user)):
+    data_json = json.dumps(body.data.model_dump(), ensure_ascii=False)
+    if len(data_json.encode()) > MAX_STATE_BYTES:
+        raise HTTPException(status_code=413, detail="Data too large")
+    now = datetime.now(timezone.utc).isoformat()
+    conflict = HTTPException(status_code=409, detail="Data changed elsewhere")
+    if body.base_version == 0:
+        try:
+            await db.user_data.insert_one({"user_id": user["user_id"], "data_json": data_json, "version": 1, "updated_at": now})
+        except DuplicateKeyError:
+            raise conflict
+        return {"version": 1}
+    result = await db.user_data.update_one(
+        {"user_id": user["user_id"], "version": body.base_version},
+        {"$set": {"data_json": data_json, "updated_at": now}, "$inc": {"version": 1}},
+    )
+    if not result.matched_count:
+        raise conflict
+    return {"version": body.base_version + 1}
+
+
 # Include the router in the main app
 app.include_router(api_router)
+app.include_router(clerk_router)  # /api/clerk/config and /api/__clerk/*
 
 app.add_middleware(
     CORSMiddleware,

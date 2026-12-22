@@ -71,10 +71,10 @@ export default function Parametres() {
           </form>
         </Panel>
 
-        <Panel testId="settings-data" title="Données & session" subtitle="Mes données sont enregistrées dans ce navigateur uniquement" className="lg:col-span-2">
+        <Panel testId="settings-data" title="Données & session" subtitle="Mes informations sont liées à mon compte" className="lg:col-span-2">
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" data-testid="settings-reset-btn" onClick={() => (confirmReset ? resetData() : setConfirmReset(true))} className={`h-9 px-4 rounded-md text-sm font-semibold flex items-center gap-2 transition-colors ${confirmReset ? "bg-red-600 text-white" : "text-red-600 border border-red-200 hover:bg-red-50"}`}>
-              <RotateCcw size={15} /> {confirmReset ? "Confirmer : tout effacer et recharger les exemples" : "Réinitialiser les données d'exemple"}
+            <button type="button" data-testid="settings-reset-btn" onClick={() => { if (!confirmReset) return setConfirmReset(true); resetData("sample"); setConfirmReset(false); toast.success("Données d'exemple chargées"); }} className={`h-9 px-4 rounded-md text-sm font-semibold flex items-center gap-2 transition-colors ${confirmReset ? "bg-red-600 text-white" : "text-red-600 border border-red-200 hover:bg-red-50"}`}>
+              <RotateCcw size={15} /> {confirmReset ? "Confirmer : remplacer toutes mes informations par les exemples" : "Remplacer mes informations par des exemples"}
             </button>
             <button type="button" data-testid="settings-logout-btn" onClick={logout} className="h-9 px-4 rounded-md border border-[var(--pis-border)] bg-white text-sm font-semibold text-slate-700 flex items-center gap-2 hover:bg-slate-50 transition-colors">
               <LogOut size={15} /> Se déconnecter

@@ -12,13 +12,13 @@ export default function ProfileBar() {
     <div data-testid="profile-bar" className="pis-card flex flex-wrap items-center gap-x-6 gap-y-2 bg-white border border-[var(--pis-border)] rounded-lg px-3 py-2.5">
       <div className="flex items-center gap-4">
         <div className="w-9 h-9 rounded-full bg-[var(--pis-green)] text-white text-sm font-semibold grid place-items-center">
-          {session.firstName[0]}{session.lastName[0]}
+          {session.initials}
         </div>
         <Sep />
         <span data-testid="profile-name" className="font-semibold text-[16px] text-slate-900">{session.firstName} {session.lastName}</span>
       </div>
       <Sep />
-      <span className="flex items-center gap-2 text-sm text-slate-700"><MapPin size={16} />{session.country}</span>
+      <span className="flex items-center gap-2 text-sm text-slate-700"><MapPin size={16} />{session.country || "Pays non renseigné"}</span>
       <span className="flex items-center gap-2 text-sm text-slate-700"><Clock size={16} />{session.timezone}</span>
       <Sep />
       <DropdownMenu>

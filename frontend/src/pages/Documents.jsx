@@ -68,7 +68,7 @@ export default function Documents() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Documents</h1>
-          <p className="text-[15px] text-slate-700">Pièces, contrats et justificatifs · données d'exemple modifiables</p>
+          <p className="text-[15px] text-slate-700">Pièces, contrats et justificatifs</p>
         </div>
         <button data-testid="document-add-btn" onClick={() => setDialog({ open: true, record: null })} className="flex items-center gap-2 h-9 px-4 rounded-md border border-[var(--pis-green)] text-[var(--pis-green)] text-[13px] font-semibold bg-white hover:bg-[var(--pis-green)] hover:text-white transition-colors duration-200">
           <Plus size={16} /> Ajouter un document

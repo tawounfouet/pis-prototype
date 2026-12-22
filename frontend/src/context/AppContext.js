@@ -1,117 +1,232 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { clearFiles } from "@/lib/files";
-import { initialActivities, initialCareer, initialDocuments, initialEducation, initialEvents, initialLife, initialRefs, initialRelations, initialFinances, initialGoals, initialHealth, initialTimeline, mockUser, DEMO_CREDENTIALS } from "@/data/mock";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useAuth, useUser } from "@clerk/react";
+import { toast } from "sonner";
+import { deleteFile } from "@/lib/files";
+import { toISO } from "@/lib/dates";
+import {
+  TODAY, initialActivities, initialCareer, initialDocuments, initialEducation, initialEvents, initialFinances,
+  initialGoals, initialHealth, initialLife, initialRefs, initialRelations, initialTimeline, mockUser,
+} from "@/data/mock";
 
 const AppContext = createContext(null);
+const API_URL = `${process.env.REACT_APP_BACKEND_URL}/api/me/data`;
+const DEFAULT_CONTEXTS = ["Personnel", "Professionnel", "Famille"];
+const LISTS = ["timeline", "events", "goals", "health", "documents", "finances", "life", "career", "relations", "education", "activities"];
 
-const DATA_KEYS = ["pis_events", "pis_events_v2", "pis_health", "pis_goals", "pis_goals_v2", "pis_documents", "pis_finances", "pis_life", "pis_career", "pis_refs", "pis_relations", "pis_education", "pis_activities", "pis_context", "pis_profile", "pis_timeline"];
+// Data kept by the earlier sign-in-less version of the app, claimed by the first account on this browser
+const LEGACY_KEYS = {
+  profile: "pis_profile", context: "pis_context", refs: "pis_refs", events: "pis_events_v2", goals: "pis_goals_v2",
+  health: "pis_health", documents: "pis_documents", finances: "pis_finances", life: "pis_life", career: "pis_career",
+  relations: "pis_relations", education: "pis_education", activities: "pis_activities",
+};
+const LEGACY_EXTRA = ["pis_events", "pis_goals", "pis_timeline", "pis_session"];
 
-const load = (key, fallback) => {
+const read = (key) => {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    return raw ? JSON.parse(raw) : null;
   } catch {
-    return fallback;
+    return null;
   }
 };
+const write = (key, value) => {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+};
+const cacheKey = (userId) => `pis:${userId}`;
 
-const usePersisted = (key, fallback) => {
-  const [value, setValue] = useState(() => load(key, null) ?? (typeof fallback === "function" ? fallback() : fallback));
-  useEffect(() => {
-    try {
-      if (value === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, JSON.stringify(value));
-    } catch {}
-  }, [key, value]);
-  return [value, setValue];
+const sampleData = () => ({
+  profile: mockUser, context: "Personnel", refs: initialRefs, timeline: initialTimeline, events: initialEvents,
+  goals: initialGoals, health: initialHealth, documents: initialDocuments, finances: initialFinances, life: initialLife,
+  career: initialCareer, relations: initialRelations, education: initialEducation, activities: initialActivities,
+});
+
+const emptyData = (user) => {
+  const email = user?.primaryEmailAddress?.emailAddress || "";
+  return {
+    profile: {
+      firstName: user?.firstName || email.split("@")[0] || "Moi", lastName: user?.lastName || "", email,
+      country: "", timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Paris", contexts: DEFAULT_CONTEXTS,
+      birthDate: "", birthPlace: "", nationality: "", maritalStatus: "", phone: "", address: "", postalCode: "", city: "",
+      showDaily: true, weeklyKmTarget: 0,
+    },
+    context: DEFAULT_CONTEXTS[0], refs: initialRefs, ...Object.fromEntries(LISTS.map((l) => [l, []])),
+  };
 };
 
-const useCollection = (key, fallback, prefix) => {
-  const [items, setItems] = usePersisted(key, fallback);
-  const api = useMemo(
-    () => ({
-      add: (item) => setItems((p) => [...p, { ...item, id: `${prefix}${Date.now()}` }]),
-      update: (id, patch) => setItems((p) => p.map((i) => (i.id === id ? { ...i, ...patch } : i))),
-      remove: (id) => setItems((p) => p.filter((i) => i.id !== id)),
-    }),
-    [setItems, prefix]
-  );
-  return [items, api];
+const normalize = (data, user) => {
+  const base = emptyData(user);
+  return { ...base, ...data, profile: { ...base.profile, ...data.profile }, refs: { ...initialRefs, ...data.refs } };
 };
+
+const readLegacy = () => {
+  const found = Object.fromEntries(Object.entries(LEGACY_KEYS).map(([f, k]) => [f, read(k)]).filter(([, v]) => v !== null));
+  if (!Object.keys(found).length) return null;
+  return { ...sampleData(), ...found, profile: { ...mockUser, ...found.profile } };
+};
+const clearLegacy = () => [...Object.values(LEGACY_KEYS), ...LEGACY_EXTRA].forEach((k) => localStorage.removeItem(k));
 
 const byDate = (a, b) => a.date.localeCompare(b.date);
 
-// Keeps records created before contexts existed
-const seed = (initial, legacyKey) => () => [
-  ...initial,
-  ...load(legacyKey, [])
-    .filter((e) => !initial.some((i) => i.id === e.id))
-    .map((e) => ({ ...e, context: "Personnel" })),
-];
-
 export const AppProvider = ({ children }) => {
-  const [auth, setAuth] = usePersisted("pis_session", null);
-  const [profile, setProfile] = usePersisted("pis_profile", mockUser);
-  const [events, eventsApi] = useCollection("pis_events_v2", seed(initialEvents, "pis_events"), "e");
-  const [health, healthApi] = useCollection("pis_health", initialHealth, "h");
-  const [goals, goalsApi] = useCollection("pis_goals_v2", seed(initialGoals, "pis_goals"), "g");
-  const [documents, documentsApi] = useCollection("pis_documents", initialDocuments, "d");
-  const [finances, financesApi] = useCollection("pis_finances", initialFinances, "f");
-  const [life, lifeApi] = useCollection("pis_life", initialLife, "l");
-  const [career, careerApi] = useCollection("pis_career", initialCareer, "c");
-  const [relations, relationsApi] = useCollection("pis_relations", initialRelations, "r");
-  const [education, educationApi] = useCollection("pis_education", initialEducation, "s");
-  const [activities, activitiesApi] = useCollection("pis_activities", initialActivities, "a");
-  const [refs, setRefs] = usePersisted("pis_refs", initialRefs);
-  const [context, setContext] = usePersisted("pis_context", "Personnel");
+  const { isLoaded, isSignedIn, userId, getToken, signOut } = useAuth();
+  const { user } = useUser();
+  const [status, setStatus] = useState("idle");
+  const [data, setDataState] = useState(null);
+  const [sync, setSync] = useState("saved");
   const [editingId, setEditingId] = useState(null);
+  const ref = useRef({ version: 0, dirty: false, saving: false, legacy: false, data: null, timer: null });
 
-  const loginWithPassword = (email, password) => {
-    if (email.trim().toLowerCase() === DEMO_CREDENTIALS.email && password === DEMO_CREDENTIALS.password) {
-      setAuth({ provider: "password" });
-      return true;
+  const request = useCallback(async (method, body) => fetch(API_URL, {
+    method,
+    headers: { Authorization: `Bearer ${await getToken()}`, "Content-Type": "application/json" },
+    body: body && JSON.stringify(body),
+  }), [getToken]);
+
+  const load = useCallback(async () => {
+    const r = ref.current;
+    clearTimeout(r.timer);
+    setStatus("loading");
+    const cached = read(cacheKey(userId));
+    let next;
+    try {
+      const res = await request("GET");
+      if (!res.ok) throw new Error(String(res.status));
+      const body = await res.json();
+      r.version = body.version;
+      r.dirty = false;
+      if (body.data && cached?.dirty && cached.version === body.version) {
+        next = cached.data;
+        r.dirty = true;
+      } else if (body.data) {
+        next = body.data;
+      } else {
+        const legacy = cached ? null : readLegacy();
+        if (legacy || cached?.legacy) r.legacy = true;
+        next = cached?.data || legacy || emptyData(user);
+        r.dirty = true;
+      }
+      setSync(r.dirty ? "saving" : "saved");
+    } catch {
+      if (!cached) return setStatus("error");
+      next = cached.data;
+      r.version = cached.version;
+      r.dirty = true;
+      setSync("offline");
     }
-    return false;
-  };
-  const loginWithGoogle = () => setAuth({ provider: "google" });
-  const logout = () => setAuth(null);
-  const updateProfile = (patch) => setProfile((p) => ({ ...p, ...patch }));
-  const resetData = () => {
-    DATA_KEYS.forEach((k) => localStorage.removeItem(k));
-    clearFiles().catch(() => {}).finally(() => window.location.assign("/"));
-  };
+    setDataState(normalize(next, user));
+    setStatus("ready");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, request]);
 
-  const importData = (entries) => {
-    entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
-    clearFiles().catch(() => {}).finally(() => window.location.assign("/"));
-  };
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (isSignedIn && user) load();
+    else { setStatus("idle"); setDataState(null); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoaded, isSignedIn, userId, !!user]);
+
+  const push = useCallback(async () => {
+    const r = ref.current;
+    if (r.saving || !r.dirty || !r.data) return;
+    r.saving = true;
+    setSync("saving");
+    const sent = r.data;
+    const retry = (ms) => { clearTimeout(r.timer); r.timer = setTimeout(push, ms); };
+    try {
+      const res = await request("PUT", { data: sent, base_version: r.version });
+      if (res.status === 409) {
+        r.saving = false;
+        toast.info("Vos informations ont été modifiées depuis un autre appareil : la version la plus récente a été rechargée.");
+        localStorage.removeItem(cacheKey(userId));
+        return load();
+      }
+      if (res.status >= 400 && res.status < 500) {
+        setSync("error");
+        toast.error("L'enregistrement en ligne a été refusé. Vos modifications restent dans ce navigateur.");
+        return;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      r.version = (await res.json()).version;
+      if (r.legacy) { clearLegacy(); r.legacy = false; }
+      if (r.data === sent) {
+        r.dirty = false;
+        write(cacheKey(userId), { data: sent, version: r.version, dirty: false });
+        setSync("saved");
+      } else retry(300);
+    } catch {
+      setSync("offline");
+      retry(10000);
+    } finally {
+      r.saving = false;
+    }
+  }, [request, load, userId]);
+
+  useEffect(() => {
+    const r = ref.current;
+    r.data = data;
+    if (status !== "ready" || !data || !userId) return;
+    write(cacheKey(userId), { data, version: r.version, dirty: r.dirty, legacy: r.legacy });
+    if (!r.dirty) return;
+    clearTimeout(r.timer);
+    r.timer = setTimeout(push, 800);
+  }, [data, status, userId, push]);
+
+  const setData = useCallback((updater) => {
+    ref.current.dirty = true;
+    setSync("saving");
+    setDataState((d) => (typeof updater === "function" ? updater(d) : updater));
+  }, []);
+
+  if (!data || status !== "ready") {
+    const value = { authLoaded: isLoaded, signedIn: !!isSignedIn, status, session: null, retry: load, logout: () => signOut() };
+    return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  }
+
+  const col = (name, prefix) => ({
+    add: (item) => setData((d) => ({ ...d, [name]: [...d[name], { ...item, id: `${prefix}${Date.now()}` }] })),
+    update: (id, patch) => setData((d) => ({ ...d, [name]: d[name].map((i) => (i.id === id ? { ...i, ...patch } : i)) })),
+    remove: (id) => setData((d) => ({ ...d, [name]: d[name].filter((i) => i.id !== id) })),
+  });
+  const dropFiles = () => data.documents.forEach((d) => d.file && deleteFile(d.file.id).catch(() => {}));
+  const { profile, context } = data;
+  const todayISO = toISO(TODAY);
+  const [events, goals, health, documents, finances, life, career, relations, education, activities] = [
+    col("events", "e"), col("goals", "g"), col("health", "h"), col("documents", "d"), col("finances", "f"),
+    col("life", "l"), col("career", "c"), col("relations", "r"), col("education", "s"), col("activities", "a"),
+  ];
 
   const value = {
-    session: auth ? { ...mockUser, ...profile, provider: auth.provider } : null,
-    loginWithPassword, loginWithGoogle, logout, updateProfile, resetData, importData,
-    context, setContext,
-    events,
-    contextEvents: events.filter((e) => e.context === context).sort(byDate),
-    addEvent: eventsApi.add, updateEvent: eventsApi.update, deleteEvent: eventsApi.remove,
+    authLoaded: true, signedIn: true, status, sync, retry: load,
+    session: { ...profile, initials: `${profile.firstName?.[0] || ""}${profile.lastName?.[0] || ""}`.toUpperCase() || "?" },
+    accountEmail: user?.primaryEmailAddress?.emailAddress || "",
+    logout: () => signOut(),
+    updateProfile: (patch) => setData((d) => ({ ...d, profile: { ...d.profile, ...patch } })),
+    resetData: (mode) => { dropFiles(); setData(mode === "sample" ? sampleData() : emptyData(user)); },
+    importData: (entries) => { dropFiles(); setData((d) => normalize({ ...d, ...Object.fromEntries(entries) }, user)); },
+    context, setContext: (c) => setData((d) => ({ ...d, context: c })),
+    events: data.events,
+    contextEvents: data.events.filter((e) => e.context === context).sort(byDate),
+    addEvent: events.add, updateEvent: events.update, deleteEvent: events.remove,
     editingId, setEditingId,
-    timeline: initialTimeline,
-    contextTimeline: initialTimeline.filter((t) => t.context === context),
-    goals,
-    contextGoals: goals.filter((g) => g.context === context),
-    documents,
-    addDocument: documentsApi.add, updateDocument: documentsApi.update, deleteDocument: documentsApi.remove,
-    finances: [...finances].sort(byDate),
-    addFinance: financesApi.add, updateFinance: financesApi.update, deleteFinance: financesApi.remove,
-    addGoal: goalsApi.add, updateGoal: goalsApi.update, deleteGoal: goalsApi.remove,
-    life, addLife: lifeApi.add, updateLife: lifeApi.update, deleteLife: lifeApi.remove,
-    career, addCareer: careerApi.add, updateCareer: careerApi.update, deleteCareer: careerApi.remove,
-    relations, addRelation: relationsApi.add, updateRelation: relationsApi.update, deleteRelation: relationsApi.remove,
-    education, addEducation: educationApi.add, updateEducation: educationApi.update, deleteEducation: educationApi.remove,
-    activities, addActivity: activitiesApi.add, updateActivity: activitiesApi.update, deleteActivity: activitiesApi.remove,
-    refs: { ...initialRefs, ...refs },
-    updateRefs: (patch) => setRefs((r) => ({ ...r, ...patch })),
-    health: [...health].sort(byDate),
-    addHealth: healthApi.add, updateHealth: healthApi.update, deleteHealth: healthApi.remove,
+    timeline: data.timeline,
+    contextTimeline: [...data.timeline, ...data.events.filter((e) => e.date < todayISO)]
+      .filter((t) => t.context === context).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4),
+    goals: data.goals,
+    contextGoals: data.goals.filter((g) => g.context === context),
+    addGoal: goals.add, updateGoal: goals.update, deleteGoal: goals.remove,
+    documents: data.documents,
+    addDocument: documents.add, updateDocument: documents.update, deleteDocument: documents.remove,
+    finances: [...data.finances].sort(byDate),
+    addFinance: finances.add, updateFinance: finances.update, deleteFinance: finances.remove,
+    life: data.life, addLife: life.add, updateLife: life.update, deleteLife: life.remove,
+    career: data.career, addCareer: career.add, updateCareer: career.update, deleteCareer: career.remove,
+    relations: data.relations, addRelation: relations.add, updateRelation: relations.update, deleteRelation: relations.remove,
+    education: data.education, addEducation: education.add, updateEducation: education.update, deleteEducation: education.remove,
+    activities: data.activities, addActivity: activities.add, updateActivity: activities.update, deleteActivity: activities.remove,
+    refs: data.refs,
+    updateRefs: (patch) => setData((d) => ({ ...d, refs: { ...d.refs, ...patch } })),
+    health: [...data.health].sort(byDate),
+    addHealth: health.add, updateHealth: health.update, deleteHealth: health.remove,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

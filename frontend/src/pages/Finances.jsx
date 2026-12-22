@@ -24,7 +24,7 @@ const Total = ({ icon: Icon, label, value, testId, tone = "text-slate-900" }) =>
 );
 
 export default function Finances() {
-  const { finances, addFinance, updateFinance, deleteFinance } = useApp();
+  const { finances, addFinance, updateFinance, deleteFinance, refs } = useApp();
   const [cursor, setCursor] = useState(new Date(TODAY.getFullYear(), TODAY.getMonth(), 1));
   const [dialog, setDialog] = useState({ open: false, record: null, type: "depense" });
   const ym = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`;
@@ -33,6 +33,15 @@ export default function Finances() {
   const income = sum(of("revenu"));
   const expenses = sum(of("depense"));
   const balance = income - expenses;
+  const byCat = Object.entries(of("depense").reduce((m, f) => {
+    const c = f.category || "Non classé";
+    return { ...m, [c]: (m[c] || 0) + f.amount };
+  }, {})).sort((a, b) => b[1] - a[1]);
+  const save = (f) => {
+    const data = { ...f, category: f.type === "depense" ? f.category || refs.expenseCategories[0] : "" };
+    if (f.id) updateFinance(f.id, data);
+    else addFinance(data);
+  };
   const shift = (n) => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + n, 1));
   const openNew = (type) => setDialog({ open: true, record: null, type });
 
@@ -41,7 +50,7 @@ export default function Finances() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Finances</h1>
-          <p className="text-[15px] text-slate-700">Revenus, dépenses et solde du mois · données d'exemple modifiables</p>
+          <p className="text-[15px] text-slate-700">Revenus, dépenses et solde du mois</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 h-9 px-1 rounded-md border border-[var(--pis-border)] bg-white">
@@ -59,6 +68,19 @@ export default function Finances() {
         <Total testId="finances-expense-total" icon={TrendingDown} label="Dépenses" value={eur(expenses)} />
         <Total testId="finances-balance" icon={Scale} label="Solde du mois" value={eur(balance)} tone={balance < 0 ? "text-red-600" : "text-[var(--pis-green)]"} />
       </div>
+      <Panel testId="finances-budget" title="Dépenses par catégorie" subtitle="Où part mon argent ce mois-ci">
+        {byCat.length === 0 && <p data-testid="finances-budget-empty" className="text-sm text-slate-500">Aucune dépense ce mois-ci.</p>}
+        <ul className="flex flex-col gap-2.5">
+          {byCat.map(([c, v]) => (
+            <li key={c} data-testid={`budget-row-${c}`} className="grid grid-cols-[110px_1fr_96px_40px] sm:grid-cols-[160px_1fr_110px_44px] items-center gap-3 text-[13px]">
+              <span className="font-semibold text-slate-900 truncate">{c}</span>
+              <span className="h-3 rounded-full bg-slate-200 overflow-hidden"><span className="block h-full rounded-full bg-[var(--pis-green)] transition-[width] duration-300" style={{ width: `${(v / byCat[0][1]) * 100}%` }} /></span>
+              <span className="text-right font-semibold text-slate-900">{eur(v)}</span>
+              <span className="text-right text-slate-600">{Math.round((v / expenses) * 100)} %</span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
         {TYPES.map((t) => (
           <Panel key={t.value} testId={`finances-section-${t.value}`} title={t.title} subtitle={t.subtitle}>
@@ -70,7 +92,7 @@ export default function Finances() {
                     <span className="shrink-0 w-[58px] text-center text-[12px] font-semibold text-[var(--pis-green)] bg-[var(--pis-green-soft)] rounded px-1.5 py-1">{shortFr(f.date)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold text-[13.5px] text-slate-900 truncate">{f.title}</span>
-                      {f.description && <span className="block text-[12px] text-slate-600 truncate">{f.description}</span>}
+                      {(f.category || f.description) && <span className="block text-[12px] text-slate-600 truncate">{[f.category, f.description].filter(Boolean).join(" · ")}</span>}
                     </span>
                     <span className="shrink-0 text-[13.5px] font-semibold text-slate-900">{t.value === "depense" ? "− " : "+ "}{eur(f.amount)}</span>
                     <Pencil size={14} className="shrink-0 text-slate-400 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" />
@@ -88,12 +110,13 @@ export default function Finances() {
         open={dialog.open}
         onOpenChange={(open) => setDialog((d) => ({ ...d, open }))}
         record={dialog.record}
-        defaults={{ title: "", date: `${ym}-01`, description: "", amount: "", type: dialog.type }}
+        defaults={{ title: "", date: `${ym}-01`, description: "", amount: "", type: dialog.type, category: refs.expenseCategories[0] }}
         newTitle="Nouvelle opération"
         editTitle="Modifier l'opération"
         select={{ name: "type", label: "Type", options: TYPES }}
         number={{ name: "amount", label: "Montant (€)" }}
-        onSave={(f) => (f.id ? updateFinance(f.id, f) : addFinance(f))}
+        fields={[{ name: "category", label: "Catégorie de dépense", options: refs.expenseCategories, showIf: (f) => f.type === "depense" }]}
+        onSave={save}
         onDelete={deleteFinance}
         testPrefix="finance"
       />

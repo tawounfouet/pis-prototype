@@ -1,4 +1,5 @@
-export const TODAY = new Date(2026, 11, 21);
+const now = new Date();
+export const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
 export const mockUser = {
   firstName: "Thomas",
@@ -16,9 +17,8 @@ export const mockUser = {
   postalCode: "69003",
   city: "Lyon",
   showDaily: true,
+  weeklyKmTarget: 40,
 };
-
-export const DEMO_CREDENTIALS = { email: "thomas@pis.demo", password: "demo1234" };
 
 export const initialTimeline = [
   { id: "t1", context: "Personnel", date: "2026-12-21", title: "Point professionnel", description: "Bilan d'avancement et prochaines étapes." },
@@ -73,13 +73,13 @@ export const initialDocuments = [
 export const initialFinances = [
   { id: "f1", type: "revenu", date: "2026-12-01", title: "Salaire", amount: 3200, description: "" },
   { id: "f2", type: "revenu", date: "2026-12-10", title: "Mission freelance", amount: 450, description: "" },
-  { id: "f3", type: "depense", date: "2026-12-03", title: "Loyer", amount: 1100, description: "" },
-  { id: "f4", type: "depense", date: "2026-12-05", title: "Abonnements", amount: 65, description: "Téléphone, internet, streaming." },
-  { id: "f5", type: "depense", date: "2026-12-08", title: "Transport", amount: 86, description: "" },
-  { id: "f6", type: "depense", date: "2026-12-12", title: "Courses", amount: 420, description: "" },
+  { id: "f3", type: "depense", date: "2026-12-03", title: "Loyer", amount: 1100, category: "Logement", description: "" },
+  { id: "f4", type: "depense", date: "2026-12-05", title: "Abonnements", amount: 65, category: "Abonnements", description: "Téléphone, internet, streaming." },
+  { id: "f5", type: "depense", date: "2026-12-08", title: "Transport", amount: 86, category: "Transport", description: "" },
+  { id: "f6", type: "depense", date: "2026-12-12", title: "Courses", amount: 420, category: "Alimentation", description: "" },
   { id: "f7", type: "revenu", date: "2026-11-01", title: "Salaire", amount: 3200, description: "" },
-  { id: "f8", type: "depense", date: "2026-11-03", title: "Loyer", amount: 1100, description: "" },
-  { id: "f9", type: "depense", date: "2026-11-14", title: "Courses", amount: 390, description: "" },
+  { id: "f8", type: "depense", date: "2026-11-03", title: "Loyer", amount: 1100, category: "Logement", description: "" },
+  { id: "f9", type: "depense", date: "2026-11-14", title: "Courses", amount: 390, category: "Alimentation", description: "" },
 ];
 
 export const mockStats = { dataQuality: 96 };
@@ -118,6 +118,7 @@ export const initialCareer = [
 export const initialRefs = {
   docCategories: DOC_CATEGORIES,
   lifeCategories: ["Naissance", "Études", "Carrière", "Famille", "Logement", "Voyage", "Autre"],
+  expenseCategories: ["Logement", "Alimentation", "Transport", "Abonnements", "Loisirs", "Santé", "Autre"],
   contractTypes: ["CDI", "CDD", "Freelance", "Stage", "Alternance"],
 };
 

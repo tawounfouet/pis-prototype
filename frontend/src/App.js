@@ -1,5 +1,6 @@
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import ClerkAuthProvider from "@/components/auth/ClerkAuthProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { AppProvider } from "@/context/AppContext";
 import AppLayout from "@/components/layout/AppLayout";
@@ -21,10 +22,13 @@ import Parametres from "@/pages/Parametres";
 
 function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+      <ClerkAuthProvider>
+      <AppProvider>
         <Routes>
-          <Route path="/login" element={<Login />} />
+          <Route path="/sign-in/*" element={<Login mode="sign-in" />} />
+          <Route path="/sign-up/*" element={<Login mode="sign-up" />} />
+          <Route path="/login" element={<Navigate to="/sign-in" replace />} />
           <Route element={<AppLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="sante" element={<Sante />} />
@@ -42,9 +46,10 @@ function App() {
             <Route path="*" element={<Placeholder />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </AppProvider>
+      </ClerkAuthProvider>
       <Toaster position="top-right" />
-    </AppProvider>
+    </BrowserRouter>
   );
 }
 

@@ -10,7 +10,7 @@ export default function Confidentialite() {
   const [pending, setPending] = useState(null);
   const fileRef = useRef(null);
   const [confirm, setConfirm] = useState(false);
-  const { provider, ...profil } = session;
+  const { initials, ...profil } = session;
 
   const inventory = [
     { key: "events", label: "Événements", count: events.length },
@@ -50,11 +50,9 @@ export default function Confidentialite() {
     }
   };
   const restore = () => {
-    try {
-      importData(pending.entries);
-    } catch {
-      toast.error("Impossible d'enregistrer la sauvegarde dans ce navigateur.");
-    }
+    importData(pending.entries);
+    setPending(null);
+    toast.success("Sauvegarde importée");
   };
 
   return (
@@ -66,9 +64,9 @@ export default function Confidentialite() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
         <Panel testId="privacy-storage" title="Où sont mes données" subtitle="État actuel de l'application">
           <ul className="flex flex-col gap-3 text-[13.5px] text-slate-800">
-            <li className="flex items-start gap-3"><HardDrive size={18} className="mt-0.5 shrink-0 text-[var(--pis-green)]" /><span>Toutes mes informations et pièces jointes sont enregistrées <strong>dans ce navigateur uniquement</strong>. Rien n'est envoyé sur un serveur, et rien n'est visible depuis un autre appareil.</span></li>
-            <li className="flex items-start gap-3"><ShieldAlert size={18} className="mt-0.5 shrink-0 text-amber-600" /><span>La connexion est une <strong>démonstration</strong> : elle ne protège pas les données. Toute personne ayant accès à ce navigateur peut les consulter.</span></li>
-            <li className="flex items-start gap-3"><Trash2 size={18} className="mt-0.5 shrink-0 text-slate-500" /><span>Vider les données de navigation de ce site efface aussi mes informations. Pensez à exporter une copie.</span></li>
+            <li className="flex items-start gap-3"><HardDrive size={18} className="mt-0.5 shrink-0 text-[var(--pis-green)]" /><span>Mes informations sont enregistrées <strong>en ligne, liées à mon compte</strong> : je les retrouve sur tous mes appareils et aucun autre compte ne peut les voir.</span></li>
+            <li className="flex items-start gap-3"><ShieldAlert size={18} className="mt-0.5 shrink-0 text-amber-600" /><span>Une <strong>copie par compte</strong> est aussi gardée dans ce navigateur. Sur un appareil partagé, une personne ayant accès à ce navigateur pourrait la lire même après ma déconnexion.</span></li>
+            <li className="flex items-start gap-3"><Trash2 size={18} className="mt-0.5 shrink-0 text-slate-500" /><span>Les <strong>fichiers joints</strong> à mes documents restent uniquement dans le navigateur où je les ai ajoutés : ils ne suivent pas sur un autre appareil.</span></li>
           </ul>
         </Panel>
         <Panel testId="privacy-inventory" title="Ce que je conserve" subtitle="Nombre d'éléments enregistrés par domaine">
@@ -89,14 +87,14 @@ export default function Confidentialite() {
             <button type="button" data-testid="privacy-import-btn" onClick={() => fileRef.current.click()} className="h-9 px-4 rounded-md border border-[var(--pis-green)] text-[var(--pis-green)] bg-white text-sm font-semibold flex items-center gap-2 hover:bg-[var(--pis-green)] hover:text-white transition-colors">
               <Upload size={15} /> Importer une sauvegarde
             </button>
-            <button type="button" data-testid="privacy-erase-btn" onClick={() => (confirm ? resetData() : setConfirm(true))} className={`h-9 px-4 rounded-md text-sm font-semibold flex items-center gap-2 transition-colors ${confirm ? "bg-red-600 text-white" : "text-red-600 border border-red-200 hover:bg-red-50"}`}>
+            <button type="button" data-testid="privacy-erase-btn" onClick={() => { if (!confirm) return setConfirm(true); resetData("empty"); setConfirm(false); toast.success("Toutes vos informations ont été effacées"); }} className={`h-9 px-4 rounded-md text-sm font-semibold flex items-center gap-2 transition-colors ${confirm ? "bg-red-600 text-white" : "text-red-600 border border-red-200 hover:bg-red-50"}`}>
               <Trash2 size={15} /> {confirm ? "Confirmer : effacer mes données et pièces jointes" : "Effacer toutes mes données"}
             </button>
-            {confirm && <span className="text-[12.5px] text-slate-600">L'application reviendra aux données d'exemple.</span>}
+            {confirm && <span className="text-[12.5px] text-slate-600">Votre espace sera vidé, en ligne et dans ce navigateur. Votre compte reste actif.</span>}
           </div>
           {pending && (
             <div data-testid="privacy-import-confirm" className="mt-4 flex flex-wrap items-center gap-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-3">
-              <p className="flex-1 min-w-[260px] text-[13px] text-slate-800"><strong>{pending.name}</strong> contient {pending.count} élément(s). L'import <strong>remplace</strong> mes informations actuelles dans ce navigateur et retire les pièces jointes existantes.</p>
+              <p className="flex-1 min-w-[260px] text-[13px] text-slate-800"><strong>{pending.name}</strong> contient {pending.count} élément(s). L'import <strong>remplace</strong> les informations actuelles de mon compte et retire les pièces jointes existantes.</p>
               <button type="button" data-testid="privacy-import-cancel-btn" onClick={() => setPending(null)} className="h-9 px-4 rounded-md border border-[var(--pis-border)] bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">Annuler</button>
               <button type="button" data-testid="privacy-import-confirm-btn" onClick={restore} className="h-9 px-4 rounded-md bg-[var(--pis-green)] text-white text-sm font-semibold hover:opacity-90 transition-opacity">Remplacer mes données</button>
             </div>

@@ -39,7 +39,7 @@ export default function Identite() {
 
   const submit = (e) => {
     e.preventDefault();
-    if (!form.firstName.trim() || !form.lastName.trim()) return toast.error("Prénom et nom sont requis.");
+    if (!form.firstName.trim()) return toast.error("Le prénom est requis.");
     updateProfile({ ...form, firstName: form.firstName.trim(), lastName: form.lastName.trim() });
     toast.success("Identité mise à jour");
   };
@@ -49,7 +49,7 @@ export default function Identite() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Identité</h1>
-          <p className="text-[15px] text-slate-700">État civil et coordonnées · données d'exemple modifiables</p>
+          <p className="text-[15px] text-slate-700">État civil et coordonnées</p>
         </div>
         <div className="flex gap-2">
           <button type="button" data-testid="identite-cancel-btn" disabled={!dirty} onClick={() => setForm(pick())} className="h-9 px-4 rounded-md border border-[var(--pis-border)] bg-white text-[13px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors">Annuler</button>
