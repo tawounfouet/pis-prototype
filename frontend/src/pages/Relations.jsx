@@ -18,7 +18,7 @@ export default function Relations() {
   const openNew = (group) => setDialog({ open: true, record: null, group });
 
   return (
-    <div data-testid="relations-page" className="flex flex-col gap-3 max-w-[1100px]">
+    <div data-testid="relations-page" className="w-full max-w-[1400px] mx-auto flex flex-col gap-3">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Relations & foyer</h1>

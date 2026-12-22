@@ -14,7 +14,7 @@ export default function Evenements() {
   const years = [...new Set(sorted.map((l) => l.date.slice(0, 4)))];
 
   return (
-    <div data-testid="evenements-page" className="flex flex-col gap-3 max-w-[900px]">
+    <div data-testid="evenements-page" className="w-full max-w-[1400px] mx-auto flex flex-col gap-3">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Événements de vie</h1>

@@ -19,7 +19,7 @@ export default function Sante() {
   const openNew = (type) => setDialog({ open: true, record: null, type });
 
   return (
-    <div data-testid="sante-page" className="flex flex-col gap-3 max-w-[1400px]">
+    <div data-testid="sante-page" className="w-full max-w-[1400px] mx-auto flex flex-col gap-3">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Santé</h1>

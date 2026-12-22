@@ -52,7 +52,7 @@ export default function Referentiels() {
     { id: "contractTypes", title: "Types de contrat", subtitle: "Utilisés dans le Parcours professionnel", usage: (v) => career.filter((c) => c.type === v).length },
   ];
   return (
-    <div data-testid="referentiels-page" className="flex flex-col gap-3 max-w-[1100px]">
+    <div data-testid="referentiels-page" className="w-full max-w-[1400px] mx-auto flex flex-col gap-3">
       <div>
         <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Référentiels</h1>
         <p className="text-[15px] text-slate-700">Les listes de valeurs qui structurent mes informations · le chiffre indique le nombre d'éléments qui utilisent chaque valeur</p>

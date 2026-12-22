@@ -5,6 +5,7 @@ import { TODAY } from "@/data/mock";
 import { shortFr } from "@/lib/dates";
 import Panel from "@/components/dashboard/Panel";
 import RecordDialog from "@/components/RecordDialog";
+import YearChart from "@/components/finances/YearChart";
 
 const TYPES = [
   { value: "revenu", label: "Revenu", title: "Revenus", subtitle: "Ce qui est entré ce mois-ci" },
@@ -46,7 +47,7 @@ export default function Finances() {
   const openNew = (type) => setDialog({ open: true, record: null, type });
 
   return (
-    <div data-testid="finances-page" className="flex flex-col gap-3 max-w-[1100px]">
+    <div data-testid="finances-page" className="w-full max-w-[1400px] mx-auto flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Finances</h1>
@@ -81,6 +82,7 @@ export default function Finances() {
           ))}
         </ul>
       </Panel>
+      <YearChart finances={finances} year={cursor.getFullYear()} />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
         {TYPES.map((t) => (
           <Panel key={t.value} testId={`finances-section-${t.value}`} title={t.title} subtitle={t.subtitle}>

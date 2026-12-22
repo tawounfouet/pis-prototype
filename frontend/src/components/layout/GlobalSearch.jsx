@@ -9,7 +9,8 @@ const eur = (n) => n.toLocaleString("fr-FR", { style: "currency", currency: "EUR
 
 const norm = (s) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export default function GlobalSearch() {
+export default function GlobalSearch({ mobile = false, onPick }) {
+  const tid = (s) => (mobile ? `mobile-${s}` : s);
   const { events, timeline, goals, documents, relations, education, finances, setContext, setEditingId } = useApp();
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -53,14 +54,14 @@ export default function GlobalSearch() {
     },
   ].filter((g) => g.items.length);
 
-  const pick = (item) => { item.go(); setQ(""); setOpen(false); };
+  const pick = (item) => { item.go(); setQ(""); setOpen(false); onPick?.(); };
 
   return (
-    <div className="relative hidden sm:block w-[300px]">
+    <div className={mobile ? "relative w-full" : "relative hidden md:block w-[220px] lg:w-[300px]"}>
       <label className="flex items-center gap-2 h-9 px-3 rounded-md border border-[var(--pis-border)] bg-white focus-within:border-[var(--pis-green)] transition-colors">
         <Search size={16} className="text-slate-500" />
         <input
-          data-testid="global-search-input"
+          data-testid={tid("global-search-input")}
           value={q}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
           onFocus={() => setOpen(true)}
@@ -71,13 +72,13 @@ export default function GlobalSearch() {
         />
       </label>
       {open && term && (
-        <div data-testid="global-search-results" className="pis-rise absolute right-0 top-11 z-50 w-[360px] max-h-[380px] overflow-y-auto bg-white border border-[var(--pis-border)] rounded-lg shadow-lg p-2">
-          {groups.length === 0 && <p data-testid="global-search-empty" className="px-2 py-3 text-sm text-slate-500">Aucun résultat pour « {q.trim()} ».</p>}
+        <div data-testid={tid("global-search-results")} className={`pis-rise absolute top-11 z-50 max-h-[380px] overflow-y-auto bg-white border border-[var(--pis-border)] rounded-lg shadow-lg p-2 ${mobile ? "left-0 right-0" : "right-0 w-[360px]"}`}>
+          {groups.length === 0 && <p data-testid={tid("global-search-empty")} className="px-2 py-3 text-sm text-slate-500">Aucun résultat pour « {q.trim()} ».</p>}
           {groups.map((g) => (
             <div key={g.label} className="mb-1 last:mb-0">
               <div className="px-2 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{g.label}</div>
               {g.items.map((it) => (
-                <button key={it.key} type="button" data-testid={`search-result-${it.key}`} onMouseDown={(e) => { e.preventDefault(); pick(it); }} className="w-full flex items-center gap-3 px-2 py-2 rounded-md text-left hover:bg-[var(--pis-green-soft)]/60 transition-colors">
+                <button key={it.key} type="button" data-testid={tid(`search-result-${it.key}`)} onMouseDown={(e) => { e.preventDefault(); pick(it); }} className="w-full flex items-center gap-3 px-2 py-2 rounded-md text-left hover:bg-[var(--pis-green-soft)]/60 transition-colors">
                   <it.icon size={16} className="shrink-0 text-[var(--pis-green)]" />
                   <span className="min-w-0">
                     <span className="block text-[13px] font-semibold text-slate-900 truncate">{it.title}</span>

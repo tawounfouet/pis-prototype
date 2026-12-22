@@ -56,7 +56,7 @@ export default function Confidentialite() {
   };
 
   return (
-    <div data-testid="confidentialite-page" className="flex flex-col gap-3 max-w-[1100px]">
+    <div data-testid="confidentialite-page" className="w-full max-w-[1400px] mx-auto flex flex-col gap-3">
       <div>
         <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Confidentialité</h1>
         <p className="text-[15px] text-slate-700">Où sont mes données, ce que je conserve et comment les récupérer ou les effacer</p>

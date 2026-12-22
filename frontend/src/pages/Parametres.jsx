@@ -34,7 +34,7 @@ export default function Parametres() {
   };
 
   return (
-    <div data-testid="parametres-page" className="flex flex-col gap-3 max-w-[1100px]">
+    <div data-testid="parametres-page" className="w-full max-w-[1400px] mx-auto flex flex-col gap-3">
       <div>
         <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Paramètres</h1>
         <p className="text-[15px] text-slate-700">Préférences, contextes et données de l'application</p>

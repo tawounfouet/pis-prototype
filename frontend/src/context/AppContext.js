@@ -60,6 +60,10 @@ const normalize = (data, user) => {
 
 const readLegacy = () => {
   const found = Object.fromEntries(Object.entries(LEGACY_KEYS).map(([f, k]) => [f, read(k)]).filter(([, v]) => v !== null));
+  ["events", "goals", "timeline"].forEach((f) => {
+    const old = Array.isArray(found[f]) ? null : read(`pis_${f}`);
+    if (Array.isArray(old)) found[f] = old.map((x) => ({ context: "Personnel", ...x }));
+  });
   if (!Object.keys(found).length) return null;
   return { ...sampleData(), ...found, profile: { ...mockUser, ...found.profile } };
 };

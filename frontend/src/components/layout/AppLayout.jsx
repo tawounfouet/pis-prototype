@@ -34,7 +34,7 @@ export default function AppLayout() {
       <Sidebar />
       <div className="flex-1 min-w-0 flex flex-col">
         <Topbar />
-        <main className="flex-1 p-5 lg:px-6"><Outlet /></main>
+        <main className="flex-1 min-w-0 p-3 sm:p-5 lg:px-6"><Outlet /></main>
       </div>
       <EventDialog open={!!editing} onOpenChange={(o) => !o && setEditingId(null)} event={editing} />
     </div>

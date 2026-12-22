@@ -14,7 +14,7 @@ import DailySummary from "@/components/dashboard/DailySummary";
 export default function Dashboard() {
   const { session } = useApp();
   return (
-    <div data-testid="dashboard" className="flex flex-col gap-3 max-w-[1400px]">
+    <div data-testid="dashboard" className="w-full max-w-[1400px] mx-auto flex flex-col gap-3">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 data-testid="greeting" className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Bonjour, {session.firstName}</h1>

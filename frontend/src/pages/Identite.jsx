@@ -45,7 +45,7 @@ export default function Identite() {
   };
 
   return (
-    <form onSubmit={submit} data-testid="identite-page" className="flex flex-col gap-3 max-w-[1100px]">
+    <form onSubmit={submit} data-testid="identite-page" className="w-full max-w-[1400px] mx-auto flex flex-col gap-3">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[28px] font-bold text-slate-900 leading-tight">Identité</h1>

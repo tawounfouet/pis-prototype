@@ -1,6 +1,7 @@
 import { Home, ChevronRight, LogOut } from "lucide-react";
 import GlobalSearch from "./GlobalSearch";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import MobileNav from "./MobileNav";
 import { useApp } from "@/context/AppContext";
 import { NAV } from "./Sidebar";
 import {
@@ -15,13 +16,14 @@ export default function Topbar() {
   const { initials } = session;
 
   return (
-    <header className="h-14 flex items-center justify-between px-5 bg-white border-b border-[var(--pis-border)]">
-      <div className="flex items-center gap-2 text-sm" data-testid="breadcrumb">
-        <Home size={17} className="text-slate-600" />
-        <ChevronRight size={14} className="text-slate-400" />
-        <span className="font-semibold text-slate-800">{current}</span>
+    <header className="sticky top-0 z-30 h-14 flex items-center justify-between gap-3 px-3 sm:px-5 bg-white border-b border-[var(--pis-border)]">
+      <div className="flex items-center gap-2 text-sm min-w-0" data-testid="breadcrumb">
+        <MobileNav />
+        <Link to="/" data-testid="breadcrumb-home-link" aria-label="Tableau de bord" className="p-1 rounded text-slate-600 hover:text-[var(--pis-green)] transition-colors"><Home size={17} /></Link>
+        <ChevronRight size={14} className="text-slate-400 shrink-0" />
+        <span className="font-semibold text-slate-800 truncate">{current}</span>
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 sm:gap-4 shrink-0">
         <span data-testid="sync-status" data-sync={sync} className={`hidden lg:block text-[12px] ${sync === "saved" || sync === "saving" ? "text-slate-500" : "text-amber-700 font-semibold"}`}>{SYNC[sync]}</span>
         <GlobalSearch />
         <DropdownMenu>

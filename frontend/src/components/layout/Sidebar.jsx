@@ -54,10 +54,10 @@ export default function Sidebar() {
 
   return (
     <aside data-testid="sidebar" data-collapsed={collapsed} className={`hidden md:flex shrink-0 flex-col bg-[var(--pis-navy)] text-white h-screen sticky top-0 overflow-hidden transition-[width] duration-200 ${collapsed ? "w-[64px]" : "w-[230px]"}`}>
-      <div className={`flex items-center gap-3 pt-5 pb-7 ${collapsed ? "justify-center px-0" : "px-4"}`}>
+      <NavLink to="/" data-testid="sidebar-brand-link" aria-label="Vue d'ensemble" className={`flex items-center gap-3 pt-5 pb-7 hover:opacity-90 transition-opacity ${collapsed ? "justify-center px-0" : "px-4"}`}>
         <div className="w-11 h-11 shrink-0 rounded-lg bg-[var(--pis-green)] grid place-items-center font-bold text-lg tracking-tight">PIS</div>
         {!collapsed && <div className="text-[13px] font-semibold leading-tight">Personal<br />Information<br />System</div>}
-      </div>
+      </NavLink>
       <nav className="flex-1 flex flex-col gap-1 px-2 overflow-y-auto overflow-x-hidden">
         {NAV.map((n) => <Item key={n.to} {...n} collapsed={collapsed} />)}
       </nav>
