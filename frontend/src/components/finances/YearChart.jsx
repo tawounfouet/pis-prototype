@@ -26,7 +26,7 @@ export default function YearChart({ finances, year }) {
           <ComposedChart data={data} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
             <XAxis dataKey="mois" tick={{ fontSize: 11 }} interval={0} />
-            <YAxis tick={{ fontSize: 11 }} width={48} tickFormatter={(v) => `${Math.round(v / 100) / 10}k`} />
+            <YAxis tick={{ fontSize: 11 }} width={48} allowDecimals={false} tickFormatter={(v) => (Math.abs(v) >= 1000 ? `${Math.round(v / 100) / 10}k` : v)} />
             <Tooltip formatter={(v) => eur(v)} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar dataKey="revenus" name="Revenus" fill="#1b6b50" radius={[3, 3, 0, 0]} />
